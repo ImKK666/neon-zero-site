@@ -1,0 +1,359 @@
+/* =========================================================
+   NEON ZERO — hero: stage, HUD, headline, entry
+   ========================================================= */
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--nav-h);
+  overflow: hidden;
+  /* transparent: the fixed WebGL backdrop renders behind the hero */
+}
+
+/* The WebGL canvas is a fixed, site-wide backdrop (see #glBackdrop in index.html).
+   It keeps rendering after the hero, receding behind the content sections. */
+.gl-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.gl-backdrop canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-out);
+}
+
+html.is-3d .gl-backdrop canvas {
+  opacity: 1;
+}
+
+/* content sits above the backdrop but stays transparent so the ring reads through */
+#main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* narrow screens: no persistent backdrop. The canvas is reparented into
+   #heroStageSlot (see main.js) so the ring stays inside the hero flow. */
+.hero__stage-slot {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .hero__stage-slot {
+    display: block;
+    position: relative;
+    order: 2;
+    height: 300px;
+    margin-bottom: 16px;
+  }
+
+  .gl-backdrop {
+    position: absolute;
+    inset: 0;
+  }
+
+  .gl-backdrop.is-docked {
+    position: absolute; /* positioned by the slot, not the viewport */
+  }
+}
+
+.hero__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 85% at 50% 38%, transparent 38%, rgba(5, 6, 10, 0.55) 82%, rgba(5, 6, 10, 0.92) 100%),
+    linear-gradient(to top, var(--void) 2%, rgba(5, 6, 10, 0.86) 20%, rgba(5, 6, 10, 0) 52%),
+    linear-gradient(to bottom, rgba(5, 6, 10, 0.75) 0%, transparent 22%);
+}
+
+.hero__hud {
+  position: absolute;
+  top: 46%;
+  z-index: 2;
+  display: grid;
+  gap: 9px;
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.hero__hud--right {
+  right: var(--gutter);
+  justify-items: end;
+  text-align: right;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2 * var(--gutter), var(--maxw));
+  margin-inline: auto;
+  padding-bottom: clamp(96px, 13vh, 148px);
+}
+
+.hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  color: var(--bone-dim);
+  margin-bottom: clamp(20px, 3vh, 32px);
+}
+
+.hero__eyebrow .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
+}
+
+.hero__title {
+  font-size: clamp(2.9rem, 8.4vw, 8.6rem);
+  font-weight: 470;
+  line-height: 0.99;
+  letter-spacing: -0.045em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.hero__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.hero__line > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+html.js .hero__line > span {
+  transform: translate(0, 112%);
+}
+
+/* the mark is a fraction of the line's height: it needs a larger offset to clear the mask */
+html.js .hero__inf {
+  transform: translate(0, 300%);
+}
+
+.hero__line--accent {
+  display: flex;
+  align-items: baseline;
+  gap: 0.12em;
+  white-space: nowrap;
+}
+
+.hero__line--accent > span {
+  background: var(--grad-spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: saturate(1.05);
+}
+
+.hero__inf {
+  font-style: normal;
+  font-size: 0.3em;
+  line-height: 1;
+  letter-spacing: 0;
+  background: var(--grad-spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transform: translateY(-0.55em);
+}
+
+.hero__latin {
+  margin-top: clamp(20px, 3vh, 30px);
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  color: var(--bone-dim);
+}
+
+.hero__lede {
+  margin-top: clamp(18px, 2.4vh, 26px);
+  max-width: 44ch;
+  font-size: clamp(14.5px, 0.3vw + 13.5px, 16px);
+  line-height: 1.9;
+  color: var(--bone-dim);
+}
+
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(26px, 4vh, 40px);
+}
+
+.hero__foot {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2 * var(--gutter), var(--maxw));
+  margin-inline: auto;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 26px;
+}
+
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  transition: color 0.4s var(--ease-out);
+}
+
+.scroll-cue:hover {
+  color: var(--bone);
+}
+
+.scroll-cue__label {
+  font-size: 8.5px;
+  letter-spacing: 0.28em;
+}
+
+.scroll-cue__line {
+  position: relative;
+  width: 64px;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.scroll-cue__line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--bone);
+  animation: cue-slide 2.6s var(--ease-inout) infinite;
+}
+
+@keyframes cue-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  55%,
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.hero__stats {
+  display: flex;
+  gap: clamp(20px, 3vw, 40px);
+  margin: 0;
+}
+
+.hero__stats > div {
+  display: grid;
+  gap: 4px;
+}
+
+.hero__stats dt {
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  color: var(--faint);
+}
+
+.hero__stats dd {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--bone-dim);
+}
+
+html.no-motion .hero__line > span,
+html.no-motion .hero__inf {
+  transform: none !important;
+}
+
+@media (max-width: 1200px) {
+  .hero__hud {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero__content {
+    padding-bottom: clamp(64px, 9vh, 96px);
+  }
+  .hero__title {
+    font-size: clamp(2.55rem, 10.4vw, 4.4rem);
+    letter-spacing: -0.035em;
+  }
+  .hero__line--accent {
+    white-space: normal;
+  }
+  .hero__lede {
+    font-size: 14px;
+    max-width: 32ch;
+  }
+  .hero__stats {
+    display: none;
+  }
+  .hero__foot {
+    padding-bottom: 22px;
+  }
+  .br-desktop {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero__eyebrow {
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+  }
+  .hero__latin {
+    font-size: 8.5px;
+    letter-spacing: 0.3em;
+  }
+}
+
+/* ---------- no-WebGL / reduced-motion fallback: CSS iridescent ring ---------- */
+.no-3d .gl-backdrop::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 12%;
+  width: min(46vw, 620px);
+  aspect-ratio: 1.12;
+  transform: translateY(-50%) rotate(-18deg);
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, #7b61ff, #57e6ff, #f0d8ff, #ff5c47, #ff9ac8, #4a3cff, #7b61ff);
+  -webkit-mask: radial-gradient(closest-side, transparent 64%, #000 66%, #000 98%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 64%, #000 66%, #000 98%, transparent 100%);
+  filter: saturate(1.1) blur(0.4px);
+  opacity: 0.85;
+}
+.no-3d .gl-backdrop::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 8%;
+  width: min(56vw, 760px);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  background: radial-gradient(closest-side, rgba(123, 97, 255, 0.22), transparent 70%);
+}
+@media (max-width: 860px) {
+  .no-3d .gl-backdrop::before { right: 50%; top: 32%; width: 72vw; transform: translate(50%, -50%) rotate(-18deg); }
+  .no-3d .gl-backdrop::after { right: 50%; top: 32%; width: 90vw; transform: translate(50%, -50%); }
+}

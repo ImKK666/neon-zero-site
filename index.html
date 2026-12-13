@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#05060a" />
+  <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');setTimeout(function(){var d=document.documentElement;if(!d.hasAttribute('data-booted')){d.classList.remove('js');d.classList.add('no-js')}},8000)</script>
+  <title>霓虹零界 NEON ZERO — 跨越现实的智能边界</title>
+  <meta name="description" content="Vibe Modeling：AI 生成模型 · AI 理解工程。让工业建模，像 Vibe Coding 一样简单。" />
+  <meta property="og:title" content="霓虹零界 NEON ZERO" />
+  <meta property="og:description" content="BEYOND THE BOUNDARIES OF INTELLIGENCE — 跨越现实的智能边界。" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/src/styles/base.css" />
+  <link rel="stylesheet" href="/src/styles/chrome.css" />
+  <link rel="stylesheet" href="/src/styles/hero.css" />
+  <link rel="stylesheet" href="/src/styles/sections.css" />
+  <link rel="stylesheet" href="/src/styles/brand-update.css" />
+  <link rel="stylesheet" href="/src/styles/atmosphere.css" />
+  <link rel="stylesheet" href="/src/styles/scene-narrative.css" />
+</head>
+<body>
+  <!-- brand mark sprite: traced from the supplied brand board (single source for nav/loader/footer) -->
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="nz-mark" viewBox="0 0 120 95.97"><path fill="currentColor" d="M15.64,40.82C15.91,40.77 16.17,40.86 16.44,41.05C16.7,41.23 16.54,40.82 17.25,41.94C17.96,43.06 19.81,46.37 20.7,47.77C21.59,49.17 21.86,49.42 22.59,50.35C23.33,51.27 24.24,52.37 25.11,53.3C25.98,54.23 26.78,55.01 27.82,55.92C28.85,56.84 29.81,57.7 31.31,58.79C32.82,59.89 34.88,61.3 36.84,62.5C38.81,63.69 41.09,64.93 43.11,65.95C45.12,66.97 46.8,67.76 48.93,68.63C51.07,69.51 54.49,70.71 55.92,71.19C57.35,71.68 56.99,71.39 57.52,71.55C58.06,71.7 58.64,72 59.13,72.13C59.61,72.26 59.93,72.19 60.44,72.32C60.95,72.44 61.48,72.73 62.18,72.88C62.89,73.03 63.81,73.07 64.66,73.23C65.51,73.39 65.51,73.61 67.28,73.83C69.05,74.06 73.13,74.44 75.29,74.56C77.45,74.68 77.99,74.68 80.24,74.56C82.5,74.44 86.94,74.06 88.83,73.83C90.73,73.61 90.8,73.37 91.6,73.23C92.4,73.09 92.91,73.16 93.64,73C94.37,72.85 95.36,72.46 95.97,72.32C96.58,72.17 96.77,72.28 97.28,72.15C97.79,72.02 98.42,71.71 99.03,71.53C99.64,71.35 99.88,71.41 100.92,71.07C101.97,70.72 104.37,69.84 105.29,69.47C106.21,69.09 106.19,68.93 106.46,68.82C106.72,68.71 106.76,68.76 106.87,68.82C106.98,68.88 107.27,68.91 107.1,69.2C106.93,69.48 106.61,69.87 105.87,70.55C105.14,71.23 103.79,72.38 102.67,73.27C101.55,74.17 100.7,74.82 99.17,75.92C97.65,77.01 95.34,78.63 93.5,79.85C91.65,81.06 89.83,82.21 88.11,83.22C86.38,84.23 84.9,85.04 83.16,85.92C81.41,86.8 79.3,87.77 77.62,88.5C75.95,89.23 74.05,89.96 73.11,90.31C72.16,90.66 72.35,90.46 71.94,90.6C71.53,90.75 71.07,91.02 70.63,91.17C70.19,91.31 69.71,91.36 69.32,91.48C68.93,91.6 68.76,91.76 68.3,91.89C67.84,92.03 67.18,92.11 66.55,92.29C65.92,92.47 65.19,92.79 64.51,92.95C63.83,93.12 63.03,93.16 62.48,93.29C61.92,93.41 62.21,93.5 61.17,93.7C60.12,93.91 57.43,94.35 56.21,94.54C55,94.72 55.07,94.74 53.88,94.81C52.69,94.88 50.05,94.9 49.08,94.95C48.11,95 49.1,95.1 48.06,95.1C47.01,95.1 44.3,95.02 42.82,94.95C41.33,94.88 40.12,94.79 39.17,94.66C38.23,94.53 37.86,94.3 37.14,94.16C36.41,94.03 35.83,94.08 34.81,93.85C33.79,93.62 32.38,93.22 31.02,92.77C29.66,92.31 28.2,91.82 26.65,91.1C25.1,90.38 22.99,89.22 21.7,88.46C20.41,87.7 19.95,87.31 18.93,86.53C17.91,85.74 16.53,84.62 15.58,83.74C14.64,82.86 14.11,82.26 13.25,81.26C12.39,80.27 11.21,78.88 10.42,77.77C9.63,76.65 9.11,75.73 8.51,74.56C7.91,73.4 7.26,71.94 6.82,70.78C6.39,69.61 6.12,68.98 5.91,67.57C5.69,66.17 5.53,63.91 5.53,62.33C5.54,60.75 5.71,59.39 5.93,58.11C6.15,56.82 6.6,55.41 6.84,54.61C7.09,53.81 7.29,53.69 7.43,53.3C7.57,52.91 7.5,52.79 7.7,52.28C7.9,51.77 8.03,51.38 8.63,50.24C9.23,49.1 10.46,46.75 11.3,45.44C12.14,44.13 13.08,43.07 13.67,42.38C14.26,41.69 14.52,41.58 14.85,41.32C15.18,41.06 15.38,40.86 15.64,40.82ZM69.09,0.92C70.6,0.82 68.75,0.78 70.34,0.87C71.93,0.96 76.43,1.2 78.64,1.46C80.85,1.71 82.28,2.1 83.59,2.41C84.9,2.73 85.44,2.92 86.5,3.35C87.57,3.78 89.08,4.51 90,5.01C90.92,5.52 91.31,5.81 92.04,6.39C92.77,6.96 93.77,7.86 94.37,8.45C94.97,9.03 95.13,9.27 95.62,9.9C96.11,10.53 96.74,11.33 97.3,12.23C97.86,13.13 98.53,14.39 98.97,15.29C99.41,16.19 99.74,17.04 99.94,17.62C100.15,18.2 100.1,18.42 100.21,18.79C100.33,19.15 100.41,18.88 100.63,19.81C100.85,20.73 101.33,23.18 101.53,24.32C101.72,25.46 101.75,25.68 101.8,26.65C101.84,27.62 101.96,28.23 101.8,30.15C101.63,32.06 101.05,36.48 100.8,38.16C100.54,39.83 100.44,39.37 100.28,40.19C100.12,41.02 100.03,42.34 99.84,43.11C99.65,43.87 99.32,44.49 99.13,44.79C98.95,45.09 98.86,44.93 98.74,44.92C98.62,44.9 98.79,45.28 98.4,44.69C98.02,44.1 96.95,42.18 96.43,41.36C95.9,40.54 95.73,40.34 95.26,39.76C94.8,39.17 94.25,38.52 93.64,37.86C93.03,37.21 92.48,36.62 91.6,35.83C90.73,35.03 89.39,33.86 88.4,33.1C87.4,32.34 86.63,31.85 85.63,31.25C84.64,30.65 83.33,29.96 82.43,29.5C81.53,29.04 80.78,28.71 80.24,28.5C79.71,28.29 79.59,28.39 79.22,28.25C78.86,28.11 78.45,27.82 78.06,27.67C77.67,27.52 77.26,27.5 76.89,27.38C76.53,27.25 76.33,27.06 75.87,26.92C75.41,26.79 74.76,26.74 74.13,26.57C73.5,26.39 72.82,26.05 72.09,25.88C71.36,25.71 70.41,25.7 69.76,25.57C69.1,25.44 69.83,25.34 68.16,25.11C66.48,24.88 61.58,24.33 59.71,24.17C57.84,24.02 57.57,24.2 56.94,24.17C56.31,24.15 57.38,24.03 55.92,24.03C54.47,24.03 50.78,23.99 48.2,24.17C45.63,24.36 42.04,24.9 40.49,25.13C38.93,25.36 39.51,25.42 38.88,25.55C38.25,25.67 37.43,25.71 36.7,25.88C35.97,26.05 35.12,26.41 34.51,26.57C33.91,26.72 33.52,26.68 33.06,26.82C32.6,26.95 32.18,27.23 31.75,27.38C31.31,27.52 31.04,27.5 30.44,27.69C29.83,27.88 29.17,28.1 28.11,28.54C27.04,28.98 25.68,29.46 24.03,30.33C22.38,31.21 19.51,32.98 18.2,33.79C16.89,34.6 16.97,34.57 16.17,35.2C15.36,35.83 14.2,36.84 13.4,37.57C12.6,38.31 12.03,38.86 11.36,39.61C10.69,40.36 9.98,41.24 9.36,42.09C8.75,42.94 8.11,43.98 7.68,44.71C7.24,45.44 7.17,45.49 6.74,46.46C6.31,47.43 5.43,49.56 5.08,50.53C4.72,51.5 4.78,51.77 4.62,52.28C4.46,52.79 4.25,53.03 4.1,53.59C3.95,54.15 3.88,55 3.72,55.63C3.56,56.26 3.27,56.84 3.14,57.38C3.01,57.91 3.07,58.25 2.95,58.83C2.84,59.42 2.59,60.44 2.45,60.87C2.32,61.3 2.27,61.32 2.14,61.41C2.01,61.5 1.8,61.53 1.69,61.41C1.57,61.3 1.59,61.74 1.46,60.73C1.32,59.72 0.97,56.6 0.87,55.34C0.78,54.08 0.74,54.42 0.87,53.16C1.01,51.89 1.45,48.88 1.66,47.77C1.88,46.65 2.04,46.89 2.16,46.46C2.29,46.02 2.08,46.09 2.43,45.15C2.78,44.2 3.39,42.52 4.26,40.78C5.14,39.03 6.65,36.36 7.7,34.66C8.74,32.96 9.33,32.14 10.55,30.58C11.76,29.03 13.6,26.87 15,25.34C16.4,23.81 17.48,22.74 18.93,21.41C20.39,20.08 22.33,18.49 23.74,17.37C25.15,16.25 26.36,15.41 27.38,14.69C28.4,13.97 28.42,13.91 29.85,13.04C31.29,12.18 34,10.54 35.97,9.51C37.94,8.47 40.53,7.32 41.65,6.82C42.77,6.33 41.94,6.84 42.67,6.55C43.4,6.27 45.24,5.39 46.02,5.1C46.8,4.8 46.89,4.93 47.33,4.79C47.77,4.64 47.86,4.49 48.64,4.24C49.42,3.99 51.17,3.5 51.99,3.29C52.82,3.08 53.11,3.12 53.59,3C54.08,2.87 53.62,2.79 54.9,2.54C56.19,2.28 58.95,1.73 61.31,1.46C63.68,1.19 67.59,1.01 69.09,0.92ZM101.28,13.5C101.4,13.51 101.05,13.02 101.8,13.73C102.54,14.44 104.71,16.68 105.73,17.77C106.75,18.85 107.15,19.32 107.91,20.24C108.68,21.17 109.47,22.14 110.33,23.3C111.18,24.47 112.15,25.8 113.03,27.23C113.91,28.67 115.05,30.8 115.63,31.89C116.21,32.99 116.23,33.11 116.53,33.79C116.82,34.47 117.16,35.32 117.38,35.97C117.59,36.63 117.66,37.21 117.82,37.72C117.97,38.23 118.1,37.99 118.31,39.03C118.53,40.07 118.99,42.67 119.13,43.98C119.26,45.29 119.16,46.12 119.13,46.89C119.09,47.67 119.03,47.84 118.9,48.64C118.76,49.44 118.57,50.73 118.31,51.7C118.06,52.67 117.82,53.45 117.38,54.47C116.94,55.49 116.15,56.97 115.67,57.82C115.19,58.67 114.92,59 114.51,59.56C114.1,60.12 113.71,60.61 113.2,61.17C112.68,61.72 112.05,62.36 111.41,62.91C110.77,63.46 110.07,63.97 109.37,64.45C108.67,64.93 107.84,65.42 107.18,65.78C106.53,66.15 106.48,66.21 105.44,66.66C104.39,67.1 101.92,68.1 100.92,68.45C99.93,68.8 100,68.6 99.47,68.76C98.93,68.91 98.23,69.25 97.72,69.38C97.21,69.52 97.04,69.43 96.41,69.57C95.78,69.71 94.61,70.09 93.93,70.24C93.25,70.38 92.96,70.32 92.33,70.44C91.7,70.57 91.12,70.83 90.15,70.98C89.17,71.14 87.74,71.3 86.5,71.36C85.27,71.42 83.62,71.4 82.72,71.36C81.82,71.32 81.45,71.21 81.12,71.13C80.79,71.05 80.83,70.99 80.74,70.88C80.66,70.77 80.55,70.69 80.62,70.49C80.68,70.28 80.64,70.09 81.12,69.67C81.59,69.26 82.52,68.6 83.45,67.99C84.37,67.38 85.7,66.63 86.65,65.99C87.6,65.35 88.47,64.67 89.13,64.16C89.78,63.65 89.98,63.48 90.58,62.91C91.19,62.34 92.15,61.38 92.77,60.73C93.38,60.07 93.65,59.78 94.26,58.98C94.88,58.18 95.78,56.97 96.47,55.92C97.16,54.88 97.65,54.08 98.38,52.72C99.12,51.36 100.39,48.79 100.86,47.77C101.33,46.75 101.06,46.99 101.21,46.6C101.37,46.21 101.65,45.83 101.8,45.44C101.94,45.05 101.95,44.68 102.09,44.27C102.23,43.86 102.51,43.4 102.65,42.96C102.78,42.52 102.76,42.16 102.9,41.65C103.04,41.14 103.23,41.12 103.48,39.9C103.73,38.69 104.24,35.7 104.42,34.37C104.6,33.03 104.56,32.48 104.56,31.89C104.56,31.31 104.44,31.46 104.42,30.87C104.39,30.29 104.58,29.85 104.42,28.4C104.26,26.94 103.71,23.5 103.46,22.14C103.21,20.78 103.06,20.9 102.9,20.24C102.74,19.59 102.67,18.93 102.48,18.2C102.29,17.48 102,16.55 101.75,15.87C101.51,15.19 101.14,14.49 101.03,14.13C100.91,13.77 101.03,13.81 101.07,13.71C101.11,13.61 101.15,13.5 101.28,13.5Z" /></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <!-- loading curtain -->
+  <div class="loader" id="loader" role="status" aria-label="页面加载中">
+    <div class="loader__inner">
+      <svg class="loader__mark" viewBox="0 0 120 95.97" aria-hidden="true"><use href="#nz-mark" /></svg>
+      <p class="loader__word">NEON ZERO</p>
+      <div class="loader__bar"><span class="loader__bar-fill" id="loaderBar"></span></div>
+      <p class="loader__status mono" id="loaderStatus" aria-hidden="true">正在校准边界 · CALIBRATING BOUNDARY</p>
+      <span class="sr-only">页面加载中</span>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- nav -->
+  <header class="site-nav" id="siteNav">
+    <div class="site-nav__inner">
+      <a class="brand" href="#top" aria-label="霓虹零界 NEON ZERO 首页">
+        <svg class="brand__mark" viewBox="0 0 120 95.97" aria-hidden="true"><use href="#nz-mark" /></svg>
+        <span class="brand__type">
+          <span class="brand__cn">霓虹零界</span>
+          <span class="brand__en mono">NEON ZERO</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="主导航">
+        <a class="nav-link" href="#manifesto"><span class="nav-link__idx mono">01</span>理念</a>
+        <a class="nav-link" href="#capabilities"><span class="nav-link__idx mono">02</span>产品线</a>
+        <a class="nav-link" href="#spectrum"><span class="nav-link__idx mono">03</span>光谱</a>
+        <a class="nav-link" href="#agent"><span class="nav-link__idx mono">04</span>产品</a>
+        <a class="nav-link" href="#scenarios"><span class="nav-link__idx mono">05</span>场景</a>
+        <a class="nav-link" href="#about"><span class="nav-link__idx mono">06</span>关于</a>
+      </nav>
+
+      <div class="site-nav__actions">
+        <a class="nav-cta" href="#contact">
+          <span>联系我们</span>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.25" /></svg>
+        </a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu">
+          <span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i></span>
+          <span class="sr-only">打开菜单</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- mobile menu -->
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <nav class="mobile-menu__nav" aria-label="移动端导航">
+      <a href="#manifesto"><span class="mono">01</span>理念</a>
+      <a href="#capabilities"><span class="mono">02</span>产品线</a>
+      <a href="#spectrum"><span class="mono">03</span>光谱</a>
+      <a href="#agent"><span class="mono">04</span>产品</a>
+      <a href="#scenarios"><span class="mono">05</span>场景</a>
+      <a href="#about"><span class="mono">06</span>关于</a>
+      <a href="#contact"><span class="mono">07</span>联系</a>
+    </nav>
+    <div class="mobile-menu__foot mono">
+      <span>AI APPLICATION ENGINEERING</span>
+      <span>正式邮箱待确认</span>
+    </div>
+  </div>
+
+  <!-- persistent WebGL backdrop: the hero ring never leaves the page, it recedes -->
+  <div class="gl-backdrop" id="glBackdrop" aria-hidden="true">
+    <canvas id="hero-canvas"></canvas>
+  </div>
+
+  <main id="main">
+    <!-- ============ 00 HERO ============ -->
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <div class="hero__vignette" aria-hidden="true"></div>
+
+      <div class="hero__hud hero__hud--right mono" aria-hidden="true">
+        <span>AI GENERATES MODELS</span>
+        <span>AI UNDERSTANDS ENGINEERING</span>
+        <span>VIBE MODELING</span>
+      </div>
+
+      <div class="hero__content">
+        <p class="hero__eyebrow mono" data-reveal>
+          <span class="dot" aria-hidden="true"></span>
+          VIBE MODELING · AI APPLICATION ENGINEERING
+        </p>
+        <h1 class="hero__title" id="heroTitle">
+          <span class="hero__line"><span>跨越现实的</span></span>
+          <span class="hero__line hero__line--accent"><span>智能边界</span><em class="hero__inf" aria-hidden="true">∞</em></span>
+        </h1>
+        <p class="hero__latin mono" data-reveal>BEYOND THE BOUNDARIES OF INTELLIGENCE</p>
+        <p class="hero__lede" data-reveal>
+          让工业建模，像 Vibe Coding 一样简单。
+        </p>
+        <p class="hero__explain" data-reveal>AI 生成模型 · AI 理解工程。用一句话表达意图，让生成、理解与编辑连接成一个工作流。</p>
+        <div class="hero__ctas" data-reveal>
+          <a class="btn btn--primary" href="#agent" data-magnetic>
+            <span>了解产品</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.25" /></svg>
+          </a>
+          <a class="btn btn--ghost" href="#contact" data-magnetic>
+            <span>发起对话</span>
+          </a>
+        </div>
+      </div>
+
+
+      <!-- narrow screens only: the backdrop is reparented here so the ring sits
+           inside the hero flow instead of covering the next section -->
+      <div class="hero__stage-slot" id="heroStageSlot" aria-hidden="true"></div>
+
+      <div class="hero__foot">
+        <a class="scroll-cue" href="#manifesto" aria-label="向下滚动，了解零点">
+          <span class="scroll-cue__label mono">SCROLL TO CALIBRATE</span>
+          <span class="scroll-cue__line" aria-hidden="true"></span>
+        </a>
+        <dl class="hero__stats mono" aria-hidden="true">
+          <div><dt>SPECTRUM</dt><dd>0 → ∞</dd></div>
+          <div><dt>METHOD</dt><dd>INTENT → GEOMETRY</dd></div>
+          <div><dt>STATUS</dt><dd>VIBE MODELING</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ 01 MANIFESTO ============ -->
+    <section class="section manifesto" id="manifesto" aria-labelledby="manifestoTitle">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="section-index mono"><span>01</span> / THE ZERO POINT</p>
+          <h2 class="section-title" id="manifestoTitle">从零点的意图，<br />到现实的模型。</h2>
+        </header>
+
+        <div class="manifesto__grid">
+          <div class="manifesto__glyphs brand-formula" role="img" aria-label="零点加跨越加光谱，等于霓虹零界">
+            <span class="glyph glyph--zero">0</span><span class="formula-op">+</span><span class="glyph glyph--inf">∞</span><span class="formula-op">+</span><span class="formula-spectrum"></span><span class="formula-op">=</span><span class="formula-result">NEON<br />ZERO</span>
+          </div>
+
+          <div class="manifesto__text">
+            <p class="manifesto__lead" data-reveal>
+              ONE INTELLIGENCE. INFINITE APPLICATIONS. 一个智能内核，连接无限应用；Vibe Modeling 从一句建模意图出发，把语言连接到工业几何。
+            </p>
+            <p data-reveal>
+              零点是起始与开放，跨越是连接智能与现实的连续路径，光谱是多元能力的展开。三个概念在霓虹零界汇合：让想法逐步成为可编辑、可追溯的工业模型。
+            </p>
+            <p data-reveal>
+              From Intelligence to Reality. 跨越智能与现实的边界。
+            </p>
+          </div>
+        </div>
+
+        <div class="concepts">
+          <article class="concept" data-reveal>
+            <p class="concept__num mono">0 / ZERO</p>
+            <h3 class="concept__title">零点</h3>
+            <p class="concept__desc">零不是空无，而是尚未被定义的可能；从一个输入光标出发，让意图拥有形状。</p>
+          </article>
+          <article class="concept" data-reveal>
+            <p class="concept__num mono">∞ / CROSS</p>
+            <h3 class="concept__title">跨越</h3>
+            <p class="concept__desc">莫比乌斯环没有截然分开的起点与终点；连接虚拟与现实，让生成与反馈持续循环。</p>
+          </article>
+          <article class="concept" data-reveal>
+            <p class="concept__num mono">◒ / SPECTRUM</p>
+            <h3 class="concept__title">光谱</h3>
+            <p class="concept__desc">霓虹是多元能力的光谱：让参数、变体与约束分层显影，在统一系统中协同。</p>
+          </article>
+          <article class="concept" data-reveal><p class="concept__num mono">= / NEON ZERO</p><h3 class="concept__title">霓虹零界</h3><p class="concept__desc">零点、跨越与光谱汇合，指向从智能到现实的应用工程：把模型作为可理解、可编辑的工作对象。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 REFRACTION / PRODUCT MATRIX ============ -->
+    <section class="section refract" id="capabilities" aria-labelledby="capabilitiesTitle">
+      <div class="container">
+        <header class="section-head section-head--split">
+          <div data-reveal>
+            <p class="section-index mono"><span>02</span> / PRODUCT MATRIX</p>
+            <h2 class="section-title" id="capabilitiesTitle">一束白光，<br />折射成四条产品线。</h2>
+          </div>
+          <p class="section-note" data-reveal>
+            通用智能是同一束光；经过 AI 工程、工程语义、行业约束与现场交付的折射，成为四条可独立交付的产品线。点击任意一条，查看它对应的能力边界。
+          </p>
+        </header>
+
+        <div class="refract__stage" data-refract>
+          <p class="refract__eyebrow mono" aria-hidden="true">
+            <span>WHITE LIGHT → PRISM → SPECTRUM</span>
+            <span>同一束智能 · 折射为多元应用</span>
+          </p>
+
+          <svg class="refract__beams" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="refractHot" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="240">
+                <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
+                <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.34" />
+                <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+              </radialGradient>
+              <path id="refractBeam0" d="" />
+              <path id="refractBeam1" d="" />
+              <path id="refractBeam2" d="" />
+              <path id="refractBeam3" d="" />
+              <path id="refractBeam4" d="" />
+            </defs>
+            <g class="refract__beam refract__beam--incident" style="--accent:#f2f0ec">
+              <use href="#refractBeam0" class="beam__halo" />
+              <use href="#refractBeam0" class="beam__mid" />
+              <use href="#refractBeam0" class="beam__core" />
+              <use href="#refractBeam0" class="beam__hot" />
+            </g>
+            <g class="refract__beam" data-beam="1" style="--accent:#8f7bff">
+              <use href="#refractBeam1" class="beam__halo" />
+              <use href="#refractBeam1" class="beam__mid" />
+              <use href="#refractBeam1" class="beam__core" />
+              <use href="#refractBeam1" class="beam__hot" />
+              <use href="#refractBeam1" class="beam__ghost" />
+              <use href="#refractBeam1" class="beam__hit" data-spectrum="1" />
+            </g>
+            <g class="refract__beam" data-beam="2" style="--accent:#5fa8ff">
+              <use href="#refractBeam2" class="beam__halo" />
+              <use href="#refractBeam2" class="beam__mid" />
+              <use href="#refractBeam2" class="beam__core" />
+              <use href="#refractBeam2" class="beam__hot" />
+              <use href="#refractBeam2" class="beam__ghost" />
+              <use href="#refractBeam2" class="beam__hit" data-spectrum="2" />
+            </g>
+            <g class="refract__beam" data-beam="3" style="--accent:#ff7ab3">
+              <use href="#refractBeam3" class="beam__halo" />
+              <use href="#refractBeam3" class="beam__mid" />
+              <use href="#refractBeam3" class="beam__core" />
+              <use href="#refractBeam3" class="beam__hot" />
+              <use href="#refractBeam3" class="beam__ghost" />
+              <use href="#refractBeam3" class="beam__hit" data-spectrum="3" />
+            </g>
+            <g class="refract__beam" data-beam="4" style="--accent:#ff9a5c">
+              <use href="#refractBeam4" class="beam__halo" />
+              <use href="#refractBeam4" class="beam__mid" />
+              <use href="#refractBeam4" class="beam__core" />
+              <use href="#refractBeam4" class="beam__hot" />
+              <use href="#refractBeam4" class="beam__ghost" />
+              <use href="#refractBeam4" class="beam__hit" data-spectrum="4" />
+            </g>
+          </svg>
+
+          <span class="refract__node" aria-hidden="true">
+            <svg viewBox="0 0 120 95.97"><use href="#nz-mark" /></svg>
+          </span>
+
+          <ol class="refract__rail" role="list" aria-label="产品矩阵">
+            <li class="refract-card" style="--accent:#8f7bff" data-refract-card>
+              <span class="refract-card__port" aria-hidden="true"></span>
+              <div class="refract-card__inner">
+                <p class="refract-card__idx mono">01 / AI ENGINEERING</p>
+                <h3 class="refract-card__title">AI 应用工程</h3>
+                <div class="refract-card__detail" id="refractDetail1" inert aria-hidden="true">
+                  <div>
+                    <p>连接语言模型与几何工具，让意图表达、参数生成和模型操作成为可验证的工程流程。</p>
+                    <ul class="refract-card__tags" role="list">
+                      <li>模型工程</li><li>私有化部署</li><li>推理优化</li>
+                    </ul>
+                    <button class="refract-card__contact" type="button" data-product-contact>就此产品线沟通 <span aria-hidden="true">↗</span></button>
+                  </div>
+                </div>
+              </div>
+              <button class="refract-card__toggle" type="button" aria-expanded="false" aria-controls="refractDetail1">
+                <span class="sr-only">展开 AI 应用工程详情</span>
+                <span class="refract-card__plus" aria-hidden="true">+</span>
+              </button>
+            </li>
+
+            <li class="refract-card" style="--accent:#5fa8ff" data-refract-card>
+              <span class="refract-card__port" aria-hidden="true"></span>
+              <div class="refract-card__inner">
+                <p class="refract-card__idx mono">02 / DIGITAL TWIN</p>
+                <h3 class="refract-card__title">数字孪生</h3>
+                <div class="refract-card__detail" id="refractDetail2" inert aria-hidden="true">
+                  <div>
+                    <p>连接几何、结构与工程语义，让模型不只被看见，也能关联设备与场景。</p>
+                    <ul class="refract-card__tags" role="list">
+                      <li>流程重塑</li><li>知识资产</li><li>决策系统</li>
+                    </ul>
+                    <button class="refract-card__contact" type="button" data-product-contact>就此产品线沟通 <span aria-hidden="true">↗</span></button>
+                  </div>
+                </div>
+              </div>
+              <button class="refract-card__toggle" type="button" aria-expanded="false" aria-controls="refractDetail2">
+                <span class="sr-only">展开数字孪生详情</span>
+                <span class="refract-card__plus" aria-hidden="true">+</span>
+              </button>
+            </li>
+
+            <li class="refract-card" style="--accent:#ff7ab3" data-refract-card>
+              <span class="refract-card__port" aria-hidden="true"></span>
+              <div class="refract-card__inner">
+                <p class="refract-card__idx mono">03 / INDUSTRY AGENT</p>
+                <h3 class="refract-card__title">行业智能体</h3>
+                <div class="refract-card__detail" id="refractDetail3" inert aria-hidden="true">
+                  <div>
+                    <p>围绕工业知识与约束编排工具，在人工确认下推进建模、检查与修改任务。</p>
+                    <ul class="refract-card__tags" role="list">
+                      <li>多智能体协同</li><li>参数修改</li><li>工具调用</li>
+                    </ul>
+                    <button class="refract-card__contact" type="button" data-product-contact>就此产品线沟通 <span aria-hidden="true">↗</span></button>
+                  </div>
+                </div>
+              </div>
+              <button class="refract-card__toggle" type="button" aria-expanded="false" aria-controls="refractDetail3">
+                <span class="sr-only">展开行业智能体详情</span>
+                <span class="refract-card__plus" aria-hidden="true">+</span>
+              </button>
+            </li>
+
+            <li class="refract-card" style="--accent:#ff9a5c" data-refract-card>
+              <span class="refract-card__port" aria-hidden="true"></span>
+              <div class="refract-card__inner">
+                <p class="refract-card__idx mono">04 / FDE</p>
+                <h3 class="refract-card__title">现场工程交付</h3>
+                <div class="refract-card__detail" id="refractDetail4" inert aria-hidden="true">
+                  <div>
+                    <p>从真实工作流出发，协同梳理需求、对接工具和验证输出，让应用进入产业现场。</p>
+                    <ul class="refract-card__tags" role="list">
+                      <li>组织升级</li><li>场景落地</li><li>价值度量</li>
+                    </ul>
+                    <button class="refract-card__contact" type="button" data-product-contact>就此产品线沟通 <span aria-hidden="true">↗</span></button>
+                  </div>
+                </div>
+              </div>
+              <button class="refract-card__toggle" type="button" aria-expanded="false" aria-controls="refractDetail4">
+                <span class="sr-only">展开现场工程交付详情</span>
+                <span class="refract-card__plus" aria-hidden="true">+</span>
+              </button>
+            </li>
+          </ol>
+        </div>
+
+        <p class="refract__foot mono" data-reveal>四条产品线 · 同一束智能内核 · 按场景折射</p>
+      </div>
+    </section>
+
+    <!-- ============ 03 SPECTRUM ============ -->
+    <section class="spectrum" id="spectrum" aria-labelledby="spectrumTitle">
+      <div class="spectrum__stage">
+        <div class="spectrum__track" id="spectrumTrack">
+          <div class="spectrum__intro">
+            <p class="section-index mono"><span>03</span> / THE SPECTRUM</p>
+            <h2 class="section-title" id="spectrumTitle">模型不止有形状：<br />从意图，到结构，<br />再到修改。</h2>
+            <p class="spectrum__hint mono" aria-hidden="true">SCROLL → 沿光谱展开</p>
+          </div>
+
+          <article class="spectrum__panel" style="--accent:var(--stage-perceive)" data-spectrum-panel="perception">
+            <div class="panel__top mono"><span>01 / PERCEPTION</span><span>INTENT</span></div>
+            <figure class="panel__model">
+              <div class="panel__model-canvas" data-spectrum-visual></div>
+              <figcaption class="panel__model-note mono"><span>意图输入</span><span>法兰盘 · Ø120 · 8 孔</span></figcaption>
+            </figure>
+            <h3 class="panel__title">感知<span class="panel__en mono">PERCEPTION</span></h3>
+            <p class="panel__desc">描述零件形状、尺寸与用途。产品方向是让自然语言成为建模入口，替代菜单与草图。</p>
+            <ul class="panel__list" role="list">
+              <li>意图表达</li><li>形状描述</li><li>参数输入</li>
+            </ul>
+          </article>
+
+          <article class="spectrum__panel" style="--accent:var(--stage-reason)" data-spectrum-panel="reasoning">
+            <div class="panel__top mono"><span>02 / REASONING</span><span>STRUCTURE</span></div>
+            <figure class="panel__model">
+              <div class="panel__model-canvas" data-spectrum-visual></div>
+              <figcaption class="panel__model-note mono"><span>F03 / 孔阵列</span><span>45° 均布 · 人工复核</span></figcaption>
+            </figure>
+            <h3 class="panel__title">推理<span class="panel__en mono">REASONING</span></h3>
+            <p class="panel__desc">关联几何特征与工程意图，理解孔位、连接和约束。当前高亮仅为规则示意，并非工程判断。</p>
+            <ul class="panel__list" role="list">
+              <li>特征识别</li><li>工程约束</li><li>人工复核</li>
+            </ul>
+          </article>
+
+          <article class="spectrum__panel" style="--accent:var(--stage-act)" data-spectrum-panel="action">
+            <div class="panel__top mono"><span>03 / ACTION</span><span>ITERATION</span></div>
+            <figure class="panel__model">
+              <div class="panel__model-canvas" data-spectrum-visual></div>
+              <figcaption class="panel__model-note mono"><span>参数差异</span><span>4 → 8 孔 · 其余尺寸不变</span></figcaption>
+            </figure>
+            <h3 class="panel__title">执行<span class="panel__en mono">ACTION</span></h3>
+            <p class="panel__desc">让参数变化回到模型中，形成可反复调整的工作流。当前示例只支持界面列出的尺寸与孔数。</p>
+            <ul class="panel__list" role="list">
+              <li>参数修改</li><li>模型更新</li><li>迭代反馈</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="spectrum__progress" aria-hidden="true">
+          <span class="spectrum__progress-bar" id="spectrumBar"></span>
+          <span class="mono" id="spectrumCount">01 / 03</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Existing agent ID retained for navigation and animation compatibility. -->
+    <section class="section agent" id="agent" aria-labelledby="agentTitle">
+      <div class="container">
+        <header class="section-head section-head--split"><div data-reveal><p class="section-index mono"><span>04</span> / PRODUCT</p><h2 class="section-title" id="agentTitle">Vibe Modeling<br /><span class="title-sub">一句话，长成一个模型。</span></h2></div><p class="section-note" data-reveal>AI 生成模型 · AI 理解工程。我们希望把专业工具的操作链，转化为围绕意图、几何与约束的自然对话。以下是产品方向说明，本站不提供在线建模服务。</p></header>
+        <ol class="product-steps" role="list" aria-label="切换法兰盘演示步骤">
+          <li data-reveal><button class="product-step" type="button" data-product-step="0" aria-controls="productDemo" aria-pressed="true" disabled><span class="product-step__visual" aria-hidden="true">_</span><span class="product-step__copy"><span class="mono">01 / INPUT</span><span class="product-step__title">输入意图</span><span class="product-step__desc">用一句话描述零件、用途与关键尺寸，替代菜单、草图与层层对话框。</span></span></button></li>
+          <li data-reveal><button class="product-step" type="button" data-product-step="1" aria-controls="productDemo" aria-pressed="false" disabled><span class="product-step__visual" aria-hidden="true">◎</span><span class="product-step__copy"><span class="mono">02 / GENERATE</span><span class="product-step__title">生成模型</span><span class="product-step__desc">把描述转换成可编辑的几何与参数，先给出结构草案，再由人判断是否成立。</span></span></button></li>
+          <li data-reveal><button class="product-step" type="button" data-product-step="2" aria-controls="productDemo" aria-pressed="false" disabled><span class="product-step__visual" aria-hidden="true">⊕</span><span class="product-step__copy"><span class="mono">03 / UNDERSTAND</span><span class="product-step__title">理解工程</span><span class="product-step__desc">读取已有工程的结构、特征与约束，让修改建立在理解之上，而不是重画一遍。</span></span></button></li>
+          <li data-reveal><button class="product-step" type="button" data-product-step="3" aria-controls="productDemo" aria-pressed="false" disabled><span class="product-step__visual" aria-hidden="true">↔</span><span class="product-step__copy"><span class="mono">04 / EDIT</span><span class="product-step__title">持续编辑</span><span class="product-step__desc">在对话中迭代形状与参数，让模型跟着意图演化，而不是回到起点。</span></span></button></li>
+        </ol>
+
+        <section class="product-demo" id="productDemo" data-product-demo aria-labelledby="productDemoTitle" aria-describedby="productDemoNotice">
+          <header class="product-demo__head">
+            <div><p class="product-demo__eyebrow mono">LOCAL SAMPLE / FLANGE-A01</p><h3 id="productDemoTitle">同一零件，同一次对话。</h3></div>
+            <p class="product-demo__notice mono" id="productDemoNotice">本地交互示意，非在线建模服务</p>
+          </header>
+          <div class="product-demo__layout">
+            <div class="product-demo__terminal">
+              <div class="product-demo__bar mono"><span>CONVERSATION / 对话记录</span><span data-demo-step-label>01 / 04</span></div>
+              <ol class="product-demo__dialogue" id="productDemoDialogue" data-demo-dialogue role="list">
+                <li class="product-demo__message product-demo__message--user"><span class="mono">你</span><p>做一个法兰盘：外径 Ø120，中心孔 Ø24，分布圆 Ø80，均布 4 个 Ø10 螺栓孔。</p></li>
+                <li class="product-demo__message"><span class="mono">系统</span><p>已读取意图：圆盘 / 中心通孔 / 螺栓孔阵列。</p></li>
+                <li class="product-demo__message"><span class="mono">参数草案</span><p>OD 120 mm · BORE 24 mm · PCD 80 mm · N 4 · HOLE 10 mm。</p></li>
+                <li class="product-demo__message"><span class="mono">特征与约束</span><p>F01 基体 → F02 中心孔 → F03 孔阵列；孔中心位于 Ø80 分布圆，角度间隔 90°。</p></li>
+                <li class="product-demo__message product-demo__message--user"><span class="mono">你</span><p>螺栓孔改为 8 个，其余尺寸不变。</p></li>
+                <li class="product-demo__message"><span class="mono">差异</span><p>N 4 → 8 · 角度间隔 90° → 45° · 其他参数不变。</p></li>
+              </ol>
+            </div>
+            <figure class="product-demo__drawing">
+              <div class="product-demo__canvas" id="productDemoDrawing" data-demo-drawing><p class="product-demo__static">法兰盘参数：Ø120 / 中心孔 Ø24 / 分布圆 Ø80 / 4 × Ø10。修改后：8 × Ø10，孔间角 45°。</p></div>
+              <figcaption class="product-demo__caption mono" data-demo-caption>FLANGE-A01 · 单位 mm · 规则数据示意</figcaption>
+            </figure>
+          </div>
+          <footer class="product-demo__foot">
+            <p class="product-demo__status" data-demo-status role="status" aria-live="polite">第 1 步 / 输入意图：读取法兰盘与 4 孔阵列需求。</p>
+            <button class="product-demo__replay mono" type="button" data-demo-replay aria-controls="productDemoDialogue productDemoDrawing" hidden>重播 <span aria-hidden="true">↺</span></button>
+          </footer>
+          <noscript><p class="product-demo__noscript">当前展示完整本地样例文本；启用 JavaScript 后可逐步切换并查看参数化图纸。</p></noscript>
+        </section>
+        <p class="product-note">产品方向：让生成、理解与编辑连成一条可追溯的工作流。具体能力、格式与精度以实际产品为准；本站不提供建模服务，也不构成工程校核。</p>
+        <a class="btn btn--ghost" href="#contact">预约产品沟通 <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <!-- ============ 05 SCENARIOS ============ -->
+    <section class="section scenarios" id="scenarios" aria-labelledby="scenariosTitle">
+      <div class="container">
+        <header class="section-head section-head--split">
+          <div data-reveal>
+            <p class="section-index mono"><span>05</span> / IN THE FIELD</p>
+            <h2 class="section-title" id="scenariosTitle">工业建模，<br />从具体任务开始。</h2>
+          </div>
+          <p class="section-note" data-reveal>
+            以下为拟探索的应用场景，不是客户案例。每个任务都需要结合实际数据、工程约束与人工审核。
+          </p>
+        </header>
+
+        <div class="scenario-grid">
+          <article class="scenario" data-reveal data-glow>
+            <div class="scenario__head">
+              <span class="scenario__idx mono">01</span>
+              <span class="scenario__industry mono">MANUFACTURING</span>
+            </div>
+            <h3 class="scenario__title">制造 · 零件快速构型</h3>
+            <p class="scenario__desc">从法兰、连接件等常见零件出发，用自然语言表达构型意图，探索尺寸与孔位的参数化调整。</p>
+
+          </article>
+
+          <article class="scenario" data-reveal data-glow>
+            <div class="scenario__head">
+              <span class="scenario__idx mono">02</span>
+              <span class="scenario__industry mono">ENERGY</span>
+            </div>
+            <h3 class="scenario__title">能源 · 设备结构理解</h3>
+            <p class="scenario__desc">把设备几何与结构语义联系起来，辅助阅读连接关系、检修空间与部件布局；最终判断由工程人员完成。</p>
+
+          </article>
+
+          <article class="scenario" data-reveal data-glow>
+            <div class="scenario__head">
+              <span class="scenario__idx mono">03</span>
+              <span class="scenario__industry mono">EQUIPMENT</span>
+            </div>
+            <h3 class="scenario__title">装备 · 部件迭代设计</h3>
+            <p class="scenario__desc">围绕支架与法兰接口等部件调整形态、安装孔和尺寸，探索可追踪的设计变体。</p>
+
+          </article>
+
+          <article class="scenario" data-reveal data-glow>
+            <div class="scenario__head">
+              <span class="scenario__idx mono">04</span>
+              <span class="scenario__industry mono">DESIGN INSTITUTE</span>
+            </div>
+            <h3 class="scenario__title">设计院 · 工程意图协同</h3>
+            <p class="scenario__desc">将需求描述、几何方案与修改意见放在同一语境中，让专业审核与跨团队沟通有清晰的模型参照。</p>
+
+          </article>
+        </div>
+        <p class="scenarios__foot mono" data-reveal>应用方向示意 · 不包含客户案例、效果指标或性能承诺。</p>
+      </div>
+    </section>
+
+    <!-- ============ 06 ABOUT ============ -->
+    <section class="section about" id="about" aria-labelledby="aboutTitle">
+      <div class="container">
+        <header class="section-head section-head--split">
+          <div data-reveal>
+            <p class="section-index mono"><span>06</span> / ABOUT</p>
+            <h2 class="section-title" id="aboutTitle">我们从零点出发，<br />也为边界而来。</h2>
+          </div>
+          <p class="section-note" data-reveal>
+            霓虹零界以 AI APPLICATION ENGINEERING 为方向，以 Vibe Modeling 探索工业建模的新入口。团队履历与公司信息待核实后披露，不以占位信息代替事实。
+          </p>
+        </header>
+
+        <p class="about__promise mono" data-reveal>FROM INTELLIGENCE TO REALITY.</p>
+
+        <div class="values">
+          <article class="value" data-reveal>
+            <p class="value__idx mono">A / METHOD</p>
+            <h3>以工程为方法</h3>
+            <p>可测量、可回滚、可解释。智能系统首先要经得起工程标准的检验。</p>
+          </article>
+          <article class="value" data-reveal>
+            <p class="value__idx mono">B / ORIGIN</p>
+            <h3>以真实问题为起点</h3>
+            <p>从真实任务定义验收标准；区分产品能力与生产交付，不用示意替代证据。</p>
+          </article>
+          <article class="value" data-reveal>
+            <p class="value__idx mono">C / DIRECTION</p>
+            <h3>以边界为方向</h3>
+            <p>每一次跨越之后，都会有新的边界。我们为此持续建造。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 CONTACT ============ -->
+    <section class="section contact" id="contact" aria-labelledby="contactTitle">
+      <div class="container">
+        <div class="contact__grid">
+          <div class="contact__lead" data-reveal>
+            <p class="section-index mono"><span>07</span> / CONTACT</p>
+            <h2 class="section-title contact__title" id="contactTitle">让我们一起，<br />越过边界。</h2>
+            <p class="contact__desc">有具体的工业建模任务？先说清场景与目标，我们会据此判断是否适合进一步沟通。当前表单仅做本地校验，不会发送或保存，正式收件渠道待接入。</p>
+
+            <ul class="contact__info mono" role="list">
+              <li><span>EMAIL</span>正式邮箱待确认</li>
+              <li><span>NOTE</span>请勿在此填写真实敏感资料</li>
+            </ul>
+          </div>
+
+          <form class="contact__form" id="contactForm" novalidate data-reveal>
+            <div class="field">
+              <label for="fName">姓名<span class="field__req" aria-hidden="true">*</span></label>
+              <input id="fName" name="name" type="text" autocomplete="name" required placeholder="你的称呼" aria-describedby="err-fName" />
+              <p class="field__error" id="err-fName" data-error-for="fName" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="fCompany">公司</label>
+              <input id="fCompany" name="company" type="text" autocomplete="organization" placeholder="公司 / 组织名称" />
+            </div>
+            <div class="field field--full">
+              <label for="fEmail">邮箱<span class="field__req" aria-hidden="true">*</span></label>
+              <input id="fEmail" name="email" type="email" autocomplete="email" required placeholder="name@company.com" aria-describedby="err-fEmail" />
+              <p class="field__error" id="err-fEmail" data-error-for="fEmail" aria-live="polite"></p>
+            </div>
+            <div class="field field--full">
+              <label for="fMessage">你想解决什么问题？<span class="field__req" aria-hidden="true">*</span></label>
+              <textarea id="fMessage" name="message" rows="4" required placeholder="一句话描述你的场景或目标" aria-describedby="err-fMessage"></textarea>
+              <p class="field__error" id="err-fMessage" data-error-for="fMessage" aria-live="polite"></p>
+            </div>
+            <div class="field field--full form__foot">
+              <p class="form__hint mono">仅本地校验：不发送、不保存。正式渠道待接入。</p>
+              <button class="btn btn--primary" type="submit" data-magnetic>
+                <span>校验并继续</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.25" /></svg>
+              </button>
+            </div>
+            <p class="form__success mono" id="formSuccess" role="status" hidden>
+已通过校验 · 尚未发送或记录任何需求
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__top">
+        <a class="brand brand--footer" href="#top" aria-label="回到顶部">
+          <svg class="brand__mark" viewBox="0 0 120 95.97" aria-hidden="true"><use href="#nz-mark" /></svg>
+          <span class="brand__type">
+            <span class="brand__cn">霓虹零界</span>
+            <span class="brand__en mono">NEON ZERO</span>
+          </span>
+        </a>
+        <nav class="footer__nav" aria-label="页脚导航">
+          <div>
+            <p class="footer__col mono">SITEMAP</p>
+            <a href="#manifesto">理念</a>
+            <a href="#capabilities">产品线</a>
+            <a href="#spectrum">光谱</a>
+            <a href="#agent">产品</a>
+          </div>
+          <div>
+            <p class="footer__col mono">COMPANY</p>
+            <a href="#scenarios">场景</a>
+            <a href="#about">关于</a>
+            <a href="#contact">联系</a>
+            <span>Email（待确认）</span>
+          </div>
+        </nav>
+      </div>
+      <p class="brand-provenance">标志依所提供品牌板描摹还原；如需像素级原稿，请提供品牌矢量源文件替换。</p>
+      <div class="footer__bottom mono">
+        <p>NEON ZERO · 霓虹零界 · AI APPLICATION ENGINEERING</p>
+        <p class="footer__coords">FROM INTELLIGENCE TO REALITY.</p>
+        <button class="footer__top-btn" id="backTop" type="button">回到顶部 <span aria-hidden="true">↑</span></button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
