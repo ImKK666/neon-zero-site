@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig(({ command }) => ({
-  // GitHub Pages 项目站点位于 /neon-zero-site/ 子路径；本地 dev 仍从 / 起
-  base: command === 'build' ? '/neon-zero-site/' : '/',
+  // 自定义域名 vibemkr.cv 在根路径；相对 base 让 vibemkr.cv 与 github.io 子路径都能跑，本地 dev 仍从 / 起
+  base: command === 'build' ? './' : '/',
   root: '.',
   publicDir: 'public',
   build: {
