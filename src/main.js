@@ -1,11 +1,13 @@
 /* =========================================================================
-   NEON ZERO — main entry
-   Lenis smooth scroll · GSAP ScrollTrigger choreography · hero 3D
+   NEON ZERO — main controller
+   boot · lenis · scroll choreography · cursor · live demo · form
    ========================================================================= */
 
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { createScene } from './scene.js'
+import { toggleSound, playTick, playDetent, playConfirm } from './audio.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -13,1015 +15,949 @@ const html = document.documentElement
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 if (reduceMotion) html.classList.add('no-motion')
 
-const $ = (sel, root = document) => root.querySelector(sel)
-const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel))
+const $ = (s, r = document) => r.querySelector(s)
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s))
+const isDesktop = () => window.matchMedia('(min-width: 901px)').matches
 
-/* ─────────────────────────────  smooth scroll  ───────────────────────────── */
+/* ─────────────── smooth scroll ─────────────── */
 
 const lenis = new Lenis({
-  duration: 1.15,
+  duration: 1.2,
   easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
   smoothWheel: !reduceMotion,
-  wheelMultiplier: 0.92,
-  touchMultiplier: 1.5,
+  wheelMultiplier: 0.9,
+  touchMultiplier: 1.4,
+})
+lenis.on('scroll', ScrollTrigger.update)
+gsap.ticker.add((t) => lenis.raf(t * 1000))
+gsap.ticker.lagSmoothing(0)
+lenis.stop()
+
+const navH = () => parseInt(getComputedStyle(html).getPropertyValue('--nav-h')) || 78
+
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]')
+  if (!a) return
+  const hash = a.getAttribute('href')
+  if (!hash || hash === '#') return
+  if (hash === '#top') {
+    e.preventDefault()
+    closeMenu()
+    lenis.scrollTo(0, { duration: 1.3, force: true })
+    history.replaceState(null, '', hash)
+    return
+  }
+  const el = document.querySelector(hash)
+  if (!el) return
+  e.preventDefault()
+  closeMenu()
+  const pinnedSection = hash === '#demo' || hash === '#product'
+  lenis.scrollTo(el, { offset: pinnedSection ? 0 : -64, duration: 1.4, force: true })
+  history.replaceState(null, '', hash)
 })
 
-lenis.on('scroll', () => ScrollTrigger.update())
-lenis.on('scroll', ({ velocity }) => scene?.setVelocity(velocity))
-gsap.ticker.add((time) => lenis.raf(time * 1000))
-gsap.ticker.lagSmoothing(0)
-
-/* ─────────────────────────────  toast  ───────────────────────────── */
+/* ─────────────── toast ─────────────── */
 
 const toastEl = $('#toast')
-let toastTimer = null
-function toast(message, ms = 2600) {
+let toastTimer
+function toast(msg, ms = 2600) {
   if (!toastEl) return
-  toastEl.textContent = message
+  toastEl.textContent = msg
   toastEl.classList.add('is-visible')
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), ms)
 }
 
-/* ─────────────────────────────  anchor links  ───────────────────────────── */
+/* ─────────────── 3D world ─────────────── */
 
-const navHeight = () => parseInt(getComputedStyle(html).getPropertyValue('--nav-h')) || 76
+const canvas = $('#gl')
+const PARAMS = new URLSearchParams(location.search)
+const STILL = PARAMS.has('still')
+const POSE = PARAMS.get('pose')
+const POSE_P = parseFloat(PARAMS.get('p') || '0.5')
+let world = null
+let bootTarget = STILL ? 1 : 0.12
 
-function scrollToTarget(target, { duration = 1.3, focusTarget = target } = {}) {
-  const el = typeof target === 'string' ? document.querySelector(target) : target
-  const focusEl = typeof focusTarget === 'string' ? document.querySelector(focusTarget) : focusTarget
-  if (!el) return
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas')
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))
+  } catch { return false }
+}
 
-  if (focusEl && focusEl.tabIndex < 0 && !focusEl.hasAttribute('tabindex')) {
-    focusEl.setAttribute('tabindex', '-1')
+if (canvas && hasWebGL()) {
+  try {
+    world = createScene(canvas, {
+      onProgress: (p) => { bootTarget = Math.max(bootTarget, 0.12 + p * 0.8) },
+      onReady: () => { bootTarget = 1 },
+      onFail: () => { bootTarget = 1; html.classList.add('gl-fallback') },
+    })
+  } catch (err) {
+    console.error(err)
+    html.classList.add('gl-fallback')
+    bootTarget = 1
   }
-
-  lenis.scrollTo(el, {
-    offset: -navHeight() + 1,
-    duration: reduceMotion ? 0 : duration,
-    immediate: reduceMotion,
-    onComplete: () => focusEl?.focus({ preventScroll: true }),
-  })
+} else {
+  html.classList.add('gl-fallback')
+  bootTarget = 1
 }
 
-// native drags (links, images) cancel pointer events mid-gesture
-document.addEventListener('dragstart', (e) => {
-  if (!e.target.closest?.('input, textarea')) e.preventDefault()
-})
+/* ─────────────── boot sequence ─────────────── */
 
-document.addEventListener('click', (e) => {
-  const link = e.target.closest('a[href^="#"]')
-  if (!link) return
-  const hash = link.getAttribute('href')
-  if (!hash || hash === '#') return
-  const target = document.querySelector(hash)
-  if (!target) return
-  e.preventDefault()
-  closeMenu()
-  scrollToTarget(target)
-  history.replaceState(null, '', hash)
-})
-
-/* ─────────────────────────────  loader + hero intro  ───────────────────────────── */
-
-const loader = $('#loader')
-const loaderBar = $('#loaderBar')
-const loaderStatus = $('#loaderStatus')
-
-const STATUS = [
-  '正在校准边界 · CALIBRATING BOUNDARY',
-  '加载光谱 · LOADING SPECTRUM',
-  '对齐零点 · ALIGNING ZERO POINT',
+const boot = $('#boot')
+const bootFill = $('#bootFill')
+const bootPct = $('#bootPct')
+const bootStatus = $('#bootStatus')
+const BOOT_LINES = [
+  '初始化几何内核 · MOUNTING KERNEL',
+  '载入拓扑 · LOADING TOPOLOGY',
+  '校准公差 · CALIBRATING TOLERANCE',
+  '同步传动比 · SYNCING DRIVETRAIN',
+  '系统就绪 · SYSTEM NOMINAL',
 ]
-let statusIndex = 0
-const statusTimer = setInterval(() => {
-  statusIndex = (statusIndex + 1) % STATUS.length
-  if (loaderStatus) loaderStatus.textContent = STATUS[statusIndex]
-}, 900)
+let bootShown = 0
+let bootDone = false
+let bootLast = performance.now()
+const bootStart = performance.now()
+// never hold the user hostage: hard ceiling on the boot screen
+setTimeout(() => { bootTarget = 1 }, 6000)
 
-function setLoaderProgress(p) {
-  if (!loaderBar) return
-  loaderBar.style.transform = `scaleX(${Math.max(0.02, Math.min(1, p))})`
+function bootTick() {
+  if (bootDone) return
+  const now = performance.now()
+  // time-based smoothing: frame-rate independent, so slow devices still finish
+  const dt = Math.min(0.06, Math.max(0.001, (now - bootLast) / 1000))
+  bootLast = now
+  const minTime = reduceMotion || STILL ? 0 : 1400
+  const elapsed = now - bootStart
+  const cap = minTime ? Math.min(1, elapsed / minTime) : 1
+  const goal = Math.min(bootTarget, Math.max(cap, bootTarget < 1 ? 0 : cap))
+  bootShown += (Math.min(goal, cap) - bootShown) * (STILL ? 1 : Math.min(1, dt * 7.5))
+  if (Math.min(goal, cap) >= 1 && bootShown > 0.985) bootShown = 1
+
+  if (bootFill) bootFill.style.transform = `scaleX(${bootShown})`
+  if (bootPct) bootPct.textContent = String(Math.round(bootShown * 100)).padStart(3, '0')
+  if (bootStatus) bootStatus.textContent = BOOT_LINES[Math.min(BOOT_LINES.length - 1, Math.floor(bootShown * (BOOT_LINES.length - 0.01)))]
+
+  if (bootShown >= 1) {
+    bootDone = true
+    finishBoot()
+    return
+  }
+  requestAnimationFrame(bootTick)
+}
+requestAnimationFrame(bootTick)
+
+function finishBoot() {
+  if (!boot) { intro(); return }
+  boot.classList.add('is-wiping')
+  setTimeout(() => {
+    boot.classList.add('is-done')
+    lenis.start()
+    intro()
+    ScrollTrigger.refresh()
+  }, reduceMotion ? 0 : 420)
 }
 
-let introPlayed = false
+/* ─────────────── intro ─────────────── */
 
-function playIntro() {
-  if (introPlayed) return
-  introPlayed = true
-
+function intro() {
   const lines = $$('.hero__line > span')
-  // the ∞ mark is a fraction of the line's height: it needs a larger offset to clear the mask
-  const marks = $$('.hero__inf')
-  const content = $$('.hero__content [data-reveal]')
-  const foot = $$('.scroll-cue, .hero__stats, .hero__hud > span')
+  const reveals = $$('.hero [data-reveal]')
+  const hud = $$('.hero__hud > *, .hero__ticker > *, .scroll-cue')
 
   if (reduceMotion) {
-    gsap.set([...lines, ...marks, ...content, ...foot], { opacity: 1, y: 0, yPercent: 0 })
+    gsap.set([...lines, ...reveals, ...hud], { opacity: 1, y: 0, yPercent: 0 })
+    reveals.forEach((el) => el.classList.add('is-in'))
     return
   }
 
-  gsap.set(lines, { y: 0, yPercent: 112, opacity: 1 })
-  gsap.set(marks, { y: 0, yPercent: 300, opacity: 1 })
-  gsap.set(content, { opacity: 0, y: 26 })
-  gsap.set(foot, { opacity: 0, y: 14 })
+  gsap.set(lines, { yPercent: 110 })
+  gsap.set(hud, { opacity: 0 })
 
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
-  tl.to(lines, { yPercent: 0, duration: 1.5, stagger: 0.1 }, 0.15)
-    .to(marks, { yPercent: 0, duration: 1.5 }, 0.25)
-    .to(content, { opacity: 1, y: 0, duration: 1.1, stagger: 0.09 }, 0.5)
-    .to(foot, { opacity: 1, y: 0, duration: 1.2, stagger: 0.08 }, 0.9)
+  tl.to(lines, { yPercent: 0, duration: 1.3, stagger: 0.08 }, 0.05)
+    .to(reveals, {
+      opacity: 1, y: 0, duration: 1.3, stagger: 0.07,
+      onComplete: () => reveals.forEach((el) => el.classList.add('is-in')),
+    }, 0.35)
+    .to(hud, { opacity: 1, duration: 0.6, stagger: { each: 0.03, from: 'random' }, ease: 'steps(3)' }, 0.8)
+
+  // title decode on the latin wordmark
+  const latin = $('.hero__latin')
+  if (latin) scramble(latin, 'NEON ZERO', 1.1, 0.5)
 }
 
-function finishLoader() {
-  if (!loader || loader.classList.contains('is-done')) {
-    playIntro()
-    return
+/* ─────────────── text scramble ─────────────── */
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>+-=×Ø∞'
+function scramble(el, finalText, duration = 0.9, delay = 0) {
+  if (reduceMotion) { el.textContent = finalText; return }
+  const len = finalText.length
+  const state = { p: 0 }
+  gsap.to(state, {
+    p: 1,
+    duration,
+    delay,
+    ease: 'power2.out',
+    onUpdate: () => {
+      const reveal = Math.floor(state.p * len)
+      let out = ''
+      for (let i = 0; i < len; i++) {
+        const ch = finalText[i]
+        if (i < reveal || ch === ' ') out += ch
+        else out += GLYPHS[(Math.random() * GLYPHS.length) | 0]
+      }
+      el.textContent = out
+    },
+    onComplete: () => { el.textContent = finalText },
+  })
+}
+
+/* ─────────────── nav ─────────────── */
+
+const nav = $('#siteNav')
+const navLinks = $$('.nav__link')
+const toggle = $('#navToggle')
+const menu = $('#mobileMenu')
+const progressBar = $('#scrollProgress')
+
+let activeFrame = 0
+lenis.on('scroll', ({ scroll, limit }) => {
+  if (progressBar) progressBar.style.transform = `scaleX(${limit ? scroll / limit : 0})`
+  if (!activeFrame) {
+    activeFrame = requestAnimationFrame(() => {
+      activeFrame = 0
+      nav?.classList.toggle('is-scrolled', scroll > 40)
+      updateActiveSection()
+    })
   }
-  setLoaderProgress(1)
-  clearInterval(statusTimer)
-  if (loaderStatus) loaderStatus.textContent = '零点已就绪 · ZERO POINT READY'
-  loader.classList.add('is-done')
-  loader.setAttribute('aria-hidden', 'true')
-  if (loaderBar) loaderBar.style.transform = 'scaleX(1)'
-  // Delay the hero text until the ring's punch-through beat (~2.3s into the
-  // cinematic intro). Text arriving mid-flight would compete with the band.
-  // Without WebGL there is no intro, so play immediately.
-  const introDelay = html.classList.contains('is-3d') ? 2300 : (reduceMotion ? 0 : 220)
-  setTimeout(playIntro, introDelay)
-  ScrollTrigger.refresh()
+})
+
+function openMenu() {
+  menu?.classList.add('is-open')
+  menu?.setAttribute('aria-hidden', 'false')
+  toggle?.setAttribute('aria-expanded', 'true')
+  lenis.stop()
+}
+function closeMenu() {
+  if (!menu?.classList.contains('is-open')) return
+  menu.classList.remove('is-open')
+  menu.setAttribute('aria-hidden', 'true')
+  toggle?.setAttribute('aria-expanded', 'false')
+  lenis.start()
+}
+toggle?.addEventListener('click', () => (menu?.classList.contains('is-open') ? closeMenu() : openMenu()))
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu() })
+
+/* ─────────────── tactile audio toggle ─────────────── */
+
+const soundBtn = $('#soundToggle')
+const soundLabel = $('#soundLabel')
+soundBtn?.addEventListener('click', () => {
+  const on = toggleSound()
+  soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false')
+  if (soundLabel) soundLabel.textContent = on ? 'SOUND ON' : 'SOUND OFF'
+  toast(on ? '已开启精密机械交互微音效' : '已关闭交互音效', 1800)
+})
+
+/* ─────────────── cursor ─────────────── */
+
+const cursor = $('#cursor')
+const cursorLabel = $('#cursorLabel')
+if (cursor && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
+  const pos = { x: innerWidth / 2, y: innerHeight / 2 }
+  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.32, ease: 'power3' })
+  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.32, ease: 'power3' })
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return
+    pos.x = e.clientX; pos.y = e.clientY
+    xTo(pos.x); yTo(pos.y)
+    cursor.classList.add('is-on')
+  }, { passive: true })
+  document.addEventListener('pointerleave', () => cursor.classList.remove('is-on'))
+
+  const hoverables = 'a, button, input, textarea, .mcard, .fcard, .pcard, .td-step'
+  let lastHoverEl = null
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target.closest(hoverables)
+    if (!t || t === lastHoverEl) return
+    lastHoverEl = t
+    playTick(t.matches('.mcard, .fcard, .pcard') ? 1850 : 2350)
+    cursor.classList.add('is-hover')
+    const code = t.dataset.code
+      || (t.matches('.td-step') ? 'STAGE' : '')
+      || (t.matches('.mcard') ? 'FEATURE' : '')
+      || (t.matches('.fcard') ? 'SCENE' : '')
+      || (t.matches('.pcard') ? 'MODULE' : '')
+      || (t.matches('input, textarea') ? 'INPUT' : '')
+      || (t.matches('button[type="submit"]') ? 'SUBMIT' : '')
+      || (t.matches('a[href^="#"]') ? 'JUMP' : '')
+      || 'OPEN'
+    if (cursorLabel) cursorLabel.textContent = code
+  })
+  document.addEventListener('pointerout', (e) => {
+    const t = e.target.closest(hoverables)
+    if (!t || t.contains(e.relatedTarget)) return
+    if (lastHoverEl === t) lastHoverEl = null
+    cursor.classList.remove('is-hover')
+  })
+
+  // 指针进入演示窗口（iframe）后，本页收不到 pointermove：隐藏自定义光标，避免停在原地
+  document.addEventListener('mouseout', (e) => {
+    if (e.relatedTarget?.tagName === 'IFRAME') cursor.classList.remove('is-on', 'is-hover')
+  })
+  document.addEventListener('mouseover', (e) => {
+    if (e.relatedTarget?.tagName === 'IFRAME') cursor.classList.add('is-on')
+  })
 }
 
-/* ─────────────────────────────  hero 3D  ───────────────────────────── */
+/* ─────────────── magnetic buttons ─────────────── */
 
-const hero = $('.hero')
-const canvas = $('#hero-canvas')
-const backdrop = $('#glBackdrop')
-const stageSlot = $('#heroStageSlot')
-let scene = null
-
-/* On narrow screens the ring must not become a site-wide backdrop: it would sit
-   on top of the copy. Dock it into the hero's own slot instead, and undo on resize. */
-function syncBackdropDocking() {
-  if (!backdrop || !stageSlot) return
-  const dock = window.innerWidth <= 860
-  const parent = dock ? stageSlot : document.body
-  if (backdrop.parentElement !== parent) parent.appendChild(backdrop)
-  backdrop.classList.toggle('is-docked', dock)
-  scene?.resize()
+if (!reduceMotion && window.matchMedia('(pointer: fine)').matches) {
+  $$('[data-magnetic]').forEach((el) => {
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'elastic.out(1, 0.4)' })
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'elastic.out(1, 0.4)' })
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect()
+      xTo((e.clientX - r.left - r.width / 2) * 0.22)
+      yTo((e.clientY - r.top - r.height / 2) * 0.3)
+    })
+    el.addEventListener('pointerleave', () => { xTo(0); yTo(0) })
+  })
 }
-syncBackdropDocking()
-window.addEventListener('resize', syncBackdropDocking)
 
-if (canvas) {
-  const supported = (() => {
-    try {
-      const c = document.createElement('canvas')
-      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))
-    } catch {
-      return false
-    }
-  })()
+/* ─────────────── generic reveals ─────────────── */
 
-  if (supported && !reduceMotion) {
-    // three.js is the bulk of the bundle — only fetch it when a scene will render
-    import('./scene.js')
-      .then(({ createHeroScene }) => {
-        try {
-          scene = createHeroScene(canvas, {
-            onProgress: (p) => setLoaderProgress(0.15 + p * 0.8),
-            onReady: () => {
-              html.classList.add('is-3d')
-              // lift the curtain immediately: the ring's fly-in IS the intro,
-              // so the loader must not cover it. finishLoader also fires the
-              // hero text intro, which now plays alongside the ring's approach.
-              finishLoader()
-            },
-            onFail: () => {
-              html.classList.add('gl-failed')
-              html.classList.add('no-3d')
-              finishLoader()
-            },
-          })
-          if (window.innerWidth > 860) scene.warmMask()
-          initHeroScroll()
-          // the hero pin arrives late — re-sort so every pin below it re-measures
-          ScrollTrigger.sort()
-          ScrollTrigger.refresh()
-          if (new URLSearchParams(location.search).has('debug')) {
-            window.__scene = scene
-            window.__triggers = () => ScrollTrigger.getAll().map((t) => ({
-              trigger: t.trigger?.id || t.trigger?.className?.toString().slice(0, 30),
-              start: Math.round(t.start), end: Math.round(t.end),
-              pin: !!t.pin, progress: +t.progress.toFixed(3),
-            }))
-          }
-          window.addEventListener('pagehide', () => scene?.dispose(), { once: true })
-        } catch (err) {
-          console.warn('[neon-zero] WebGL init failed', err)
-          html.classList.add('no-3d')
-          html.classList.add('gl-failed')
-          finishLoader()
-        }
-      })
-      .catch((err) => {
-        console.warn('[neon-zero] scene chunk failed', err)
-        html.classList.add('no-3d')
-        html.classList.add('gl-failed')
-        finishLoader()
-      })
-  } else {
-    // no WebGL or reduced motion — poster / CSS fallback carries the hero
-    html.classList.add('no-3d')
+if (!reduceMotion) {
+  const revealEl = (el) => {
+    if (el.dataset.revealed) return
+    el.dataset.revealed = '1'
+    gsap.to(el, {
+      opacity: 1, y: 0, duration: 1.05, ease: 'expo.out',
+      onComplete: () => el.classList.add('is-in'),
+    })
   }
-}
+  $$('[data-reveal]').forEach((el) => {
+    if (el.closest('.hero')) return
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 93%',
+      once: true,
+      onEnter: () => revealEl(el),
+    })
+  })
+  // 锚点跳转后兜底显影所有已滚过或当前视口内的元素，避免中间标题留在透明态
+  lenis.on('scroll', () => {
+    const cutoff = window.innerHeight * 0.96
+    $$('[data-reveal]:not(.is-in)').forEach((el) => {
+      if (!el.closest('.hero') && el.getBoundingClientRect().top < cutoff) revealEl(el)
+    })
+  })
 
-// safety net: never trap the page behind the loader
-setTimeout(finishLoader, 6000)
+  $$('.sec-title').forEach((title) => {
+    if (title.closest('.hero')) return
+    const spans = $$('.line > span', title)
+    if (!spans.length) return
+    gsap.set(spans, { yPercent: 108 })
+    ScrollTrigger.create({
+      trigger: title,
+      start: 'top 90%',
+      once: true,
+      onEnter: () => gsap.to(spans, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08 }),
+    })
+  })
 
-/* ─────────────────────────────  hero scroll choreography  ───────────────────────────── */
-
-/* How the backdrop ring reads in each section. Driven by real section triggers,
-   so it stays correct at any viewport height or document length. */
-const BACKDROP = {
-  manifesto:    { glow: 0.62, form: 0, hue: 0.00, depth: 1 },
-  capabilities: { glow: 0.42, form: 0, hue: 0.14, depth: 0 },
-  spectrum:     { glow: 0.38, form: 1, hue: 0.30, depth: 1 },
-  agent:        { glow: 0.50, form: 0, hue: 0.46, depth: 1 },
-  scenarios:    { glow: 0.30, form: 0, hue: 0.62, depth: 1 },
-  about:        { glow: 0.55, form: 0, hue: 0.78, depth: 1 },
-  contact:      { glow: 0.45, form: 0, hue: 0.92, depth: 1 },
-}
-
-function initHeroScroll() {
-  if (!scene) return
-  const mm = gsap.matchMedia()
-
-  // The pin needs a viewport tall enough for the choreography; the retreat into
-  // the backdrop only needs a desktop width. They used to share one query, so
-  // every laptop window under 780px tall kept the ring in hero pose on top of
-  // the copy for the whole page.
-  mm.add('(min-width: 861px) and (min-height: 560px)', () => {
-    const progressProxy = { p: 0 }
-
-    const heroTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: '.hero',
-        start: 'top top',
-        end: () => '+=' + Math.round(window.innerHeight * 1.1),
-        refreshPriority: 1, // hero is first in the document but created last
-        pin: true,
-        pinSpacing: true,
-        scrub: 0.7,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
+  $$('.sec-index').forEach((el) => {
+    const original = el.innerHTML
+    const text = el.textContent
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 92%',
+      once: true,
+      onEnter: () => {
+        el.classList.add('is-swept')
+        el.textContent = text
+        scramble(el, text, 0.7)
+        setTimeout(() => {
+          el.innerHTML = original
+          el.classList.add('is-swept')
+        }, 760)
       },
     })
-
-    heroTl
-      .to(progressProxy, {
-        p: 1,
-        ease: 'none',
-        duration: 1,
-        onUpdate: () => scene && scene.setProgress(progressProxy.p),
-      }, 0)
-      .to('.hero__content', { opacity: 0, y: -64, ease: 'power1.in', duration: 0.6 }, 0)
-      .to('.hero__foot, .hero__hud', { opacity: 0, ease: 'none', duration: 0.3 }, 0)
-      .to('.hero__vignette', { opacity: 0.55, ease: 'none', duration: 1 }, 0)
-
-    return () => {
-      heroTl.scrollTrigger?.kill()
-      heroTl.kill()
-      scene?.setProgress(0.12)
-    }
   })
 
-  mm.add('(max-width: 860px), (max-height: 559px)', () => {
-    scene?.setProgress(0.12)
-    scene?.setAmbient(0)
-  })
-
-  // The ring outlives the hero on desktop: past the pin it becomes the backdrop.
-  // Two independent axes — `ambient` for the retreat, the section triggers for
-  // which reading the ring takes while it is back there.
-  mm.add('(min-width: 861px)', () => {
-    const retreat = ScrollTrigger.create({
-      trigger: '.hero',
-      start: () => 'bottom top+=' + Math.round(window.innerHeight * 0.35),
-      end: () => '+=' + Math.round(window.innerHeight * 0.9),
-      scrub: 0.8,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => scene?.setAmbient(self.progress),
-      onLeaveBack: () => scene?.setAmbient(0),
-    })
-    const readings = Object.entries(BACKDROP).map(([id, reading]) => ScrollTrigger.create({
-      trigger: '#' + id,
-      start: 'top 62%',
-      end: 'bottom 62%',
-      onEnter: () => scene?.setBackdrop(reading),
-      onEnterBack: () => scene?.setBackdrop(reading),
-    }))
-    return () => { retreat.kill(); readings.forEach((trigger) => trigger.kill()) }
-  })
-}
-
-/* ─────────────────────────────  reveals  ───────────────────────────── */
-
-function initReveals() {
-  // A title reveals line by line (initTitleReveals). When it sits inside a
-  // [data-reveal] block, that block would fade it in as a whole and flatten the
-  // line reveal — so hand the reveal to the block's other children instead.
-  $$('[data-reveal]').filter((el) => !el.closest('.hero')).forEach((el) => {
-    const title = $('.section-title', el)
-    if (!title) return
-    el.removeAttribute('data-reveal')
-    Array.from(el.children).forEach((child) => {
-      if (child === title) return
-      if (child.contains(title)) {
-        Array.from(child.children).forEach((grand) => {
-          if (grand !== title && !grand.contains(title)) grand.setAttribute('data-reveal', '')
-        })
-      } else child.setAttribute('data-reveal', '')
+  // 板块基准线激光扫描脉冲 + 工程编号步进定格
+  $$('.flow, .demo__stage, .matrix, .roadmap, .phases, .problems__list, .concepts, .contact').forEach((el) => {
+    el.classList.add('datum-sweep')
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 86%',
+      once: true,
+      onEnter: () => el.classList.add('is-swept'),
     })
   })
 
-  const targets = $$('[data-reveal]').filter((el) => !el.closest('.hero'))
-  if (!targets.length) return
-
-  if (reduceMotion) {
-    targets.forEach((el) => el.classList.add('is-in'))
-    return
-  }
-
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return
-      const el = entry.target
-      const siblings = Array.from(el.parentElement?.children || [])
-      const idx = Math.max(0, siblings.indexOf(el))
-      el.style.transitionDelay = `${Math.min(idx * 75, 320)}ms`
-      el.classList.add('is-in')
-      io.unobserve(el)
-    })
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 })
-
-  targets.forEach((el) => io.observe(el))
-}
-
-/* ─────────────────────────────  title lines + index decode  ───────────────────────────── */
-
-const SCRAMBLE_POOL = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789/·'
-
-function scrambleText(node, duration = 720) {
-  const target = node.nodeValue
-  if (!target || !target.trim()) return
-  const start = performance.now()
-  const tick = (now) => {
-    const t = Math.min(1, (now - start) / duration)
-    const settled = Math.floor(t * target.length)
-    let out = target.slice(0, settled)
-    for (let i = settled; i < target.length; i++) {
-      out += target[i] === ' ' ? ' ' : SCRAMBLE_POOL[Math.floor(Math.random() * SCRAMBLE_POOL.length)]
-    }
-    node.nodeValue = out
-    if (t < 1) requestAnimationFrame(tick)
-  }
-  requestAnimationFrame(tick)
-}
-
-// Wrap each <br>-separated line of a title in a mask so it can rise from below.
-function splitTitleLines(title) {
-  const original = Array.from(title.childNodes)
-  const masks = []
-  let current = []
-  const flush = () => {
-    if (!current.length) return
-    const mask = document.createElement('span')
-    mask.className = 'title-line'
-    const inner = document.createElement('span')
-    inner.className = 'title-line__inner'
-    current.forEach((node) => inner.append(node))
-    mask.append(inner)
-    masks.push(mask)
-    current = []
-  }
-  original.forEach((node) => {
-    if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'BR') flush()
-    else current.push(node)
-  })
-  flush()
-  masks.forEach((mask) => title.append(mask))
-  return { original, inners: masks.map((mask) => mask.firstChild) }
-}
-
-function initTitleReveals() {
-  const titles = $$('.section-title').filter((el) => !el.closest('.hero'))
-  if (reduceMotion) return
-
-  if (titles.length) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return
-        io.unobserve(entry.target)
-        const title = entry.target
-        const { original, inners } = splitTitleLines(title)
-        gsap.fromTo(inners, { yPercent: 112 }, {
-          yPercent: 0,
-          duration: 1.15,
-          ease: 'expo.out',
-          stagger: 0.09,
-          // Put the title's own nodes back, then let the gradient sweep run on
-          // plain markup: a sweep over transformed line spans ghosts.
+  $$('.flow__num').forEach((numEl) => {
+    const targetNum = parseInt(numEl.textContent, 10)
+    if (!Number.isFinite(targetNum)) return
+    ScrollTrigger.create({
+      trigger: numEl,
+      start: 'top 90%',
+      once: true,
+      onEnter: () => {
+        const counter = { v: 0 }
+        gsap.to(counter, {
+          v: targetNum,
+          duration: 0.45,
+          ease: 'power2.out',
+          onUpdate: () => {
+            numEl.textContent = String(Math.max(1, Math.round(counter.v))).padStart(2, '0')
+          },
           onComplete: () => {
-            title.replaceChildren(...original)
-            title.classList.add('is-shining')
-            title.addEventListener('animationend', () => title.classList.remove('is-shining'), { once: true })
+            numEl.textContent = String(targetNum).padStart(2, '0')
           },
         })
-      })
-    }, { rootMargin: '0px 0px -14% 0px', threshold: 0.1 })
-    titles.forEach((title) => io.observe(title))
-  }
-
-  // section indices decode into place as they enter
-  const indices = $$('.section-index').filter((el) => !el.closest('.hero'))
-  if (!indices.length) return
-  const indexObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return
-      indexObserver.unobserve(entry.target)
-      const node = Array.from(entry.target.childNodes)
-        .find((n) => n.nodeType === Node.TEXT_NODE && n.nodeValue.trim())
-      if (node) scrambleText(node)
+      },
     })
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.5 })
-  indices.forEach((el) => indexObserver.observe(el))
+  })
+} else {
+  $$('[data-reveal]').forEach((el) => el.classList.add('is-in'))
 }
 
-/* ─────────────────────────────  manifesto glyphs  ───────────────────────────── */
+/* ─────────────── dev pose: freeze the world on one scene ─────────────── */
 
-function initGlyphs() {
-  const glyphs = $$('.glyph')
-  if (!glyphs.length) return
-  if (reduceMotion) {
-    gsap.set(glyphs, { opacity: 1 })
-    return
-  }
-  gsap.timeline({
-    scrollTrigger: { trigger: '.manifesto__glyphs', start: 'top 82%', once: true },
-  }).fromTo(glyphs, { opacity: 0, yPercent: 18 }, {
-    opacity: 1,
-    yPercent: 0,
-    duration: 1.2,
-    ease: 'expo.out',
-    stagger: 0.12,
-    clearProps: 'transform',
+if (POSE && world) {
+  document.body.classList.add('pose-mode')
+  world.ready.then(() => world.pose(POSE, POSE_P))
+}
+
+/* ─────────────── hero exit ─────────────── */
+
+if (!reduceMotion) {
+  gsap.to('.hero__body', {
+    yPercent: -18,
+    opacity: 0,
+    ease: 'none',
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 20%', scrub: true },
+  })
+  gsap.to('.hero__spec', {
+    opacity: 0,
+    ease: 'none',
+    scrollTrigger: { trigger: '.hero', start: '20% top', end: '70% top', scrub: true },
   })
 }
 
-/* ─────────────────────────────  spectrum horizontal  ───────────────────────────── */
+/* ─────────────── 02 live demo — lazy iframe ─────────────── */
+// 演示窗口（cad.92.run）滚动到附近才载入；载入完成前显示真实截图海报
 
-function initSpectrum() {
-  const section = $('.spectrum')
-  const stage = $('.spectrum__stage')
-  const track = $('#spectrumTrack')
-  const bar = $('#spectrumBar')
-  const count = $('#spectrumCount')
-  if (!section || !stage || !track) return
+const demoWindow = $('#demoWindow')
+const demoFrame = $('#demoFrame')
+const demoState = $('#demoState')
+const demoFullBtn = $('#demoFull')
+const demoPosterBtn = $('#demoPosterToggle')
+let demoTimer
 
-  const panels = $$('[data-spectrum-panel]')
-  const mm = gsap.matchMedia()
+function setPosterMode(forcePoster) {
+  if (!demoWindow) return
+  demoWindow.classList.toggle('is-poster-forced', forcePoster)
+  if (demoPosterBtn) {
+    demoPosterBtn.setAttribute('aria-pressed', forcePoster ? 'true' : 'false')
+    demoPosterBtn.textContent = forcePoster ? '实时框' : '预览图'
+  }
+}
 
-  mm.add('(min-width: 861px)', () => {
-    if (reduceMotion) return
+function loadDemo(force = false) {
+  if (!demoFrame || !demoWindow) return
+  const src = demoFrame.dataset.src
+  if (!src) return
+  if (!force && demoFrame.dataset.loaded) return
+  demoFrame.dataset.loaded = '1'
+  setPosterMode(false)
+  demoState?.classList.remove('is-slow')
+  if (demoState) demoState.textContent = '● 正在载入 CAD.92.RUN · 也可点右上角“预览图”或“新窗口打开”'
+  clearTimeout(demoTimer)
+  demoTimer = setTimeout(() => {
+    demoState?.classList.add('is-slow')
+    if (demoState) demoState.textContent = '● 载入较慢或网络受限 · 已保留工作台预览，可点右上角“新窗口打开”'
+  }, 8000)
 
+  if (!navigator.onLine) {
+    if (demoState) demoState.textContent = '● 当前离线 · 展示工作台静态预览'
+    return
+  }
+
+  if (!force) {
+    demoFrame.src = src
+    return
+  }
+  // 重新载入：先退回 about:blank，再导航到演示站
+  demoWindow.classList.remove('is-ready')
+  demoFrame.removeAttribute('src')
+  demoFrame.addEventListener('load', () => { demoFrame.src = src }, { once: true })
+  setTimeout(() => { if (!demoFrame.getAttribute('src')) demoFrame.src = src }, 400)
+}
+
+demoFrame?.addEventListener('load', () => {
+  if (!demoFrame.dataset.loaded) return
+  const currentSrc = demoFrame.getAttribute('src')
+  if (!currentSrc || currentSrc === 'about:blank') return
+  // 若被沙盒或离线错误页拦截，常见为可同源读取或空体积，检测跨域正常响应后再切出海报
+  let blocked = false
+  try {
+    const doc = demoFrame.contentDocument
+    if (doc && (!doc.body || doc.URL === 'about:blank' || doc.URL.startsWith('chrome-error://'))) {
+      blocked = true
+    }
+  } catch {
+    // 跨域 SecurityError 说明远端站点已成功建立独立源上下文
+    blocked = false
+  }
+  clearTimeout(demoTimer)
+  if (blocked) {
+    demoWindow?.classList.remove('is-ready')
+    demoState?.classList.add('is-slow')
+    if (demoState) demoState.textContent = '● 外部站点受当前网络限制 · 已展示工作台高清预览（可新窗口打开）'
+    return
+  }
+  demoWindow?.classList.add('is-ready')
+  if (demoState) demoState.textContent = '● CAD.92.RUN 已连接'
+})
+
+if (demoWindow && demoFrame && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      loadDemo()
+      io.disconnect()
+    }
+  }, { rootMargin: '300px 0px' })
+  io.observe(demoWindow)
+}
+
+demoPosterBtn?.addEventListener('click', () => {
+  const next = !demoWindow?.classList.contains('is-poster-forced')
+  setPosterMode(next)
+})
+
+$('#demoReload')?.addEventListener('click', () => loadDemo(true))
+
+function syncFullscreenUI() {
+  if (!demoWindow || !demoFullBtn) return
+  const active = document.fullscreenElement === demoWindow || demoWindow.classList.contains('is-fullscreen')
+  demoFullBtn.textContent = active ? '退出全屏' : '全屏'
+  demoFullBtn.setAttribute('aria-pressed', active ? 'true' : 'false')
+  document.body.classList.toggle('is-locked', demoWindow.classList.contains('is-fullscreen'))
+}
+
+document.addEventListener('fullscreenchange', syncFullscreenUI)
+
+demoFullBtn?.addEventListener('click', () => {
+  if (!demoWindow) return
+  if (document.fullscreenElement === demoWindow) {
+    document.exitFullscreen?.()
+    return
+  }
+  if (demoWindow.classList.contains('is-fullscreen')) {
+    demoWindow.classList.remove('is-fullscreen')
+    lenis.start()
+    syncFullscreenUI()
+    return
+  }
+  const enterFallback = () => {
+    demoWindow.classList.add('is-fullscreen')
+    lenis.stop()
+    syncFullscreenUI()
+  }
+  if (demoWindow.requestFullscreen) {
+    demoWindow.requestFullscreen().then(syncFullscreenUI).catch(enterFallback)
+  } else {
+    enterFallback()
+  }
+})
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && demoWindow?.classList.contains('is-fullscreen')) {
+    demoWindow.classList.remove('is-fullscreen')
+    lenis.start()
+    syncFullscreenUI()
+  }
+})
+
+/* ─────────────── world views by section ─────────────── */
+
+const SECTIONS = [
+  ['#top', 'hero', '#top'],
+  ['#vision', 'system', '#vision'],
+  ['#demo', 'teardown', '#demo'],
+  ['#sandbox', 'generate', '#demo'],
+  ['#live', 'contact', '#demo'],
+  ['#product', 'matrix', '#product'],
+  ['#roadmap', 'roadmap', '#roadmap'],
+  ['#field', 'field', '#field'],
+  ['#about', 'about', '#about'],
+  ['#contact', 'contact', '#contact'],
+]
+
+const sectionEls = SECTIONS
+  .map(([sel, name, navSel]) => ({ el: $(sel), sel, name, navSel }))
+  .filter((s) => s.el)
+
+let activeIdx = -1
+let sandboxEnteredOnce = false
+// 03 正文（工作流 / 非共识 / 技术底座）滚到环体上方时把环体压暗，避免亮面压字
+let bodyOverBand = false
+const applyBandDim = () => world?.setBandDim(bodyOverBand && sectionEls[activeIdx]?.name === 'matrix' ? 0.3 : 1)
+function updateActiveSection() {
+  if (!sectionEls.length) return
+  const mid = window.innerHeight * 0.48
+  let idx = 0
+  sectionEls.forEach((s, i) => {
+    if (s.el.getBoundingClientRect().top <= mid) idx = i
+  })
+  if (idx === activeIdx) return
+  activeIdx = idx
+  const current = sectionEls[idx]
+  world?.setView(current.name)
+  const isSandbox = current.name === 'generate'
+  world?.setGeneratePresence(isSandbox ? 1 : 0)
+  if (isSandbox && !sandboxEnteredOnce) {
+    sandboxEnteredOnce = true
+    world?.replayPartBuild?.()
+  }
+  applyBandDim()
+  navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === current.navSel))
+}
+updateActiveSection()
+window.addEventListener('resize', updateActiveSection)
+applyBandDim()
+
+/* ─────────────── 02 instant 3D part sandbox ─────────────── */
+
+const sbForm = $('#sandboxForm')
+const sbInput = $('#sandboxInput')
+const sbPills = $$('.sb-pill')
+const sbSize = $('#sbSize')
+const sbHoles = $('#sbHoles')
+const sbSizeVal = $('#sbSizeVal')
+const sbHolesVal = $('#sbHolesVal')
+const sbSpec = $('#sandboxSpec')
+
+function syncSandboxUI(state) {
+  if (!state) return
+  const k = state.kind || world?.kind || 'flange'
+  const p = state.parameters || world?.parameters || { size: 120, holes: 6 }
+  if (sbSize) sbSize.value = String(p.size)
+  if (sbHoles) sbHoles.value = String(p.holes)
+  if (sbSizeVal) sbSizeVal.textContent = `${p.size} MM`
+  if (sbHolesVal) sbHolesVal.textContent = `${p.holes} × HOLES`
+  if (sbSpec) {
+    const label = k === 'bracket' ? 'REINFORCED BRACKET' : 'PRECISION FLANGE'
+    const dimPrefix = k === 'bracket' ? 'W ' : 'Ø'
+    sbSpec.textContent = `B-REP SOLID · ${label} · ${dimPrefix}${p.size} MM · ${p.holes}× THRU HOLES · STEP / DXF`
+  }
+}
+
+if (world) {
+  const initRes = world.setParameters({ kind: 'flange', size: 120, holes: 6 }, { animate: false })
+  syncSandboxUI(initRes)
+}
+
+sbForm?.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const text = sbInput?.value.trim()
+  if (!text || !world) return
+  const res = world.setIntent(text)
+  sbPills.forEach((b) => b.classList.remove('is-active'))
+  syncSandboxUI(res)
+  playConfirm()
+})
+
+sbPills.forEach((pill, idx) => {
+  pill.addEventListener('click', () => {
+    sbPills.forEach((b) => b.classList.toggle('is-active', b === pill))
+    const kind = pill.dataset.kind || 'flange'
+    const size = Number(pill.dataset.size || 120)
+    const holes = Number(pill.dataset.holes || 6)
+    if (sbInput && pill.dataset.prompt) sbInput.value = pill.dataset.prompt
+    const res = world?.setParameters({ kind, size, holes }, { animate: true, replay: true })
+    syncSandboxUI(res)
+    playDetent(idx + 1)
+  })
+})
+
+function onSliderInput(animateBuild = false) {
+  if (!world) return
+  const size = Number(sbSize?.value || 120)
+  const holes = Number(sbHoles?.value || 6)
+  sbPills.forEach((b) => b.classList.remove('is-active'))
+  const res = world.setParameters({ size, holes }, { animate: animateBuild })
+  syncSandboxUI(res)
+  playDetent(holes)
+}
+
+sbSize?.addEventListener('input', () => onSliderInput(false))
+sbHoles?.addEventListener('input', () => onSliderInput(false))
+sbSize?.addEventListener('change', () => world?.replayPartBuild?.())
+sbHoles?.addEventListener('change', () => world?.replayPartBuild?.())
+
+/* ─────────────── projected annotations ─────────────── */
+
+const annos = [$('#annoA'), $('#annoB')]
+const tdDraftingEl = $('#tdDrafting')
+const heroBodyEl = $('.hero__body')
+if (world && annos[0]) {
+  gsap.ticker.add(() => {
+    const pts = world.projectAnchors()
+    if (pts) {
+      const heroVisible = (lenis.scroll || 0) < innerHeight * 0.5
+      const bodyRect = heroBodyEl ? heroBodyEl.getBoundingClientRect() : null
+      pts.forEach((p, i) => {
+        const el = annos[i]
+        if (!el) return
+        el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`
+        const hitsText = bodyRect
+          && p.x < bodyRect.right + 18
+          && p.y > bodyRect.top - 24
+          && p.y < bodyRect.bottom + 24
+        const inBounds = p.x > 24 && p.x < window.innerWidth - 200 && p.y > 84 && p.y < window.innerHeight - 100
+        el.classList.toggle('is-on', p.visible && heroVisible && bootDone && !hitsText && inBounds)
+      })
+    }
+    const gCenter = world.projectGearAnchors?.()
+    if (tdDraftingEl && gCenter && gCenter.visible) {
+      // SVG viewBox "-40 0 580 480" 中齿轮圆心 (240, 240) 位于宽度的 280/580 = 48.28%、高度的 50%
+      tdDraftingEl.style.transform = `translate(calc(${gCenter.x.toFixed(1)}px - 48.28%), calc(${gCenter.y.toFixed(1)}px - 50%))`
+    }
+  })
+}
+
+/* ─────────────── responsive scroll scenes ─────────────── */
+
+const mm = gsap.matchMedia()
+
+if (!POSE) mm.add({ desktop: '(min-width: 901px)', mobile: '(max-width: 900px)', reduce: '(prefers-reduced-motion: reduce)' }, (ctx) => {
+  const { desktop, reduce } = ctx.conditions
+
+  /* 02 teardown — pinned, scroll drives the assembly */
+  const steps = $$('.td-step')
+  const readout = $('#tdReadout')
+  const READOUTS = [
+    'SUN 12T · PLANET 18T ×3 · RING 48T',
+    'POINT CLOUD · 4 200 SAMPLES',
+    'CENTER DIST 15.00 · BACKLASH 0.25',
+    'RATIO 4.00 : 1 · OUTPUT LOCKED',
+  ]
+  const teardownStageEl = $('.teardown__stage')
+  let lastStage = -1
+  const setStage = (p) => {
+    const s = Math.min(3, Math.floor(p * 4))
+    // STAGE 03 工程约束区间动态落笔绘制 CAD 尺寸公差引线
+    teardownStageEl?.classList.toggle('is-drafting', s === 2 || (p >= 0.48 && p <= 0.84))
+    if (s === lastStage) return
+    if (lastStage !== -1) playDetent(s)
+    lastStage = s
+    steps.forEach((el, i) => {
+      el.classList.toggle('is-active', i === s)
+      el.classList.toggle('is-done', i < s)
+    })
+    if (readout) {
+      if (reduce) readout.textContent = READOUTS[s]
+      else scramble(readout, READOUTS[s], 0.5)
+    }
+  }
+
+  let teardownST = null
+  if (desktop && !reduce) {
+    teardownST = ScrollTrigger.create({
+      trigger: '.teardown__stage',
+      start: 'top top',
+      end: '+=260%',
+      pin: '.teardown__stage',
+      scrub: true,
+      onUpdate: (self) => {
+        world?.setTeardown(self.progress)
+        setStage(self.progress)
+      },
+      onLeave: () => world?.setTeardown(1),
+      onLeaveBack: () => world?.setTeardown(0),
+    })
+  } else {
+    teardownST = ScrollTrigger.create({
+      trigger: '.teardown__stage',
+      start: 'top 80%',
+      end: 'bottom 20%',
+      scrub: reduce ? false : true,
+      onUpdate: (self) => {
+        world?.setTeardown(reduce ? 0.95 : self.progress)
+        setStage(self.progress)
+      },
+    })
+  }
+
+  steps.forEach((stepEl, idx) => {
+    stepEl.onclick = () => {
+      const targetP = [0.06, 0.36, 0.66, 0.94][idx] ?? 0.06
+      if (teardownST && desktop && !reduce) {
+        const y = teardownST.start + (teardownST.end - teardownST.start) * targetP
+        lenis.scrollTo(y, { duration: 1.0 })
+      } else {
+        world?.setTeardown(targetP)
+        setStage(targetP)
+      }
+    }
+  })
+
+  /* 03 product — horizontal track */
+  const track = $('#matrixTrack')
+  const count = $('#matrixCount')
+  const cards = $$('.mcard')
+  let lastMatrixCard = 0
+  if (desktop && !reduce && track) {
     const distance = () => Math.max(0, track.scrollWidth - window.innerWidth)
-
-    const st = gsap.to(track, {
+    gsap.to(track, {
       x: () => -distance(),
       ease: 'none',
       scrollTrigger: {
-        trigger: section,
+        trigger: '#product',
         start: 'top top',
-        end: () => '+=' + Math.max(distance(), 1),
-        // The hero pin is created asynchronously (lazy scene import) and inserts a
-        // spacer ABOVE this section. Measure in document order, not creation order,
-        // or this start is cached a full hero-height too early.
-        refreshPriority: -1,
-        pin: stage,
-        scrub: 0.85,
-        anticipatePin: 1,
+        end: () => '+=' + (distance() + window.innerHeight * 0.4),
+        pin: '.matrix__stage',
+        scrub: 0.6,
         invalidateOnRefresh: true,
-        onUpdate(self) {
-          if (bar) bar.style.setProperty('--p', String(Math.min(1, self.progress * 1.35)))
-          // the stage nearest the focus point (right of centre while the track travels)
-          const idx = Math.min(panels.length, Math.round(self.progress * (panels.length - 1)) + 1)
-          if (count) count.textContent = `${String(idx).padStart(2, '0')} / ${String(panels.length).padStart(2, '0')}`
-          // exactly one stage is lit, and it is the one the counter names
-          panels.forEach((panel, i) => panel.classList.toggle('is-active', i === idx - 1))
+        onUpdate: (self) => {
+          const i = Math.min(cards.length - 1, Math.round(self.progress * (cards.length - 1)))
+          if (count) count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`
+          cards.forEach((c, idx) => c.classList.toggle('is-current', idx === i))
+          world?.setMatrixFocus?.(i, self.progress)
+          if (i !== lastMatrixCard) {
+            lastMatrixCard = i
+            playDetent(i)
+          }
         },
       },
     })
-
-    return () => {
-      st.scrollTrigger?.kill()
-      st.kill()
-      gsap.set(track, { clearProps: 'transform' })
-    }
-  })
-}
-
-/* ─────────────────────────────  refraction / product matrix  ───────────────────────────── */
-
-function initRefraction() {
-  const stage = $('[data-refract]')
-  if (!stage) return
-
-  const beams = $$('.refract__beam', stage)
-  const node = $('.refract__node', stage)
-  const cards = $$('[data-refract-card]', stage)
-  const paths = [0, 1, 2, 3, 4].map((i) => document.getElementById(`refractBeam${i}`))
-  const hot = document.getElementById('refractHot')
-  if (!node || !cards.length || paths.some((p) => !p)) return
-
-  let cache = null
-  const state = { p: 0 }
-  // pointer deflection — the refraction angle follows the cursor
-  const pointer = { x: 0, y: 0 }
-
-  // measure (layout read) and paint (attribute write) are kept apart on purpose:
-  // measure only runs on refresh / resize, never inside the scrub loop
-  function measure() {
-    const box = stage.getBoundingClientRect()
-    const nb = node.getBoundingClientRect()
-    const px = nb.left - box.left + nb.width / 2
-    const py = nb.top - box.top + nb.height / 2
-    const ports = cards.map((card) => {
-      const port = $('.refract-card__port', card) || card
-      const r = port.getBoundingClientRect()
-      return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 }
-    })
-    cache = { px, py, ports, r: nb.width / 2 }
-    if (hot) {
-      hot.setAttribute('cx', px.toFixed(1))
-      hot.setAttribute('cy', py.toFixed(1))
-    }
-    paint(state.p)
-    return cache
-  }
-
-  const easeOut = gsap.parseEase('power2.out')
-
-  function paint(p) {
-    if (!cache) return
-    const { px, py, ports, r } = cache
-    const t = easeOut(Math.min(1, Math.max(0, p)))
-    const ox = pointer.x * 16
-    const oy = pointer.y * 12
-
-    // light enters the ring's outer surface, not its centre
-    const inX = px - r * 0.62
-    const outX = px + r * 0.62
-    paths[0].setAttribute('d', `M0 ${(py + oy * 0.55).toFixed(1)}L${inX.toFixed(1)} ${py.toFixed(1)}`)
-
-    // each spectrum beam leaves the far surface and extends to its port,
-    // so "draw on" and "fan out" are the same single motion
-    for (let i = 0; i < 4; i++) {
-      const port = ports[i]
-      const ax = outX + (port.x - outX + ox) * t
-      const ay = py + (port.y - py + oy) * t
-      paths[i + 1].setAttribute('d', `M${outX.toFixed(1)} ${py.toFixed(1)}L${ax.toFixed(1)} ${ay.toFixed(1)}`)
-    }
-
     cards.forEach((card, i) => {
-      const lit = p >= 0.55 + i * 0.08
-      if (card.dataset.lit !== String(lit)) card.dataset.lit = String(lit)
-    })
-  }
-
-  // deterministic progress for screenshots: ?refract=0.6
-  const forced = parseFloat(new URLSearchParams(location.search).get('refract'))
-
-  if (reduceMotion || Number.isFinite(forced)) {
-    state.p = Number.isFinite(forced) ? Math.min(1, Math.max(0, forced)) : 1
-    measure()
-  } else {
-    measure()
-    gsap.to(state, {
-      p: 1,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: stage,
-        start: 'top 84%',
-        end: 'bottom 58%',
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-        onRefresh: measure,
-        onToggle: () => measure(),
-      },
-      onUpdate: () => paint(state.p),
-    })
-  }
-
-  // hover / focus links a card to its own wavelength
-  const setActive = (n) => {
-    if (n) stage.dataset.active = String(n)
-    else stage.dataset.active = ''
-  }
-
-  function setCardOpen(card, open) {
-    card.classList.toggle('is-open', open)
-    const toggle = $('.refract-card__toggle', card)
-    const detail = $('.refract-card__detail', card)
-    const title = $('.refract-card__title', card)?.textContent.trim() || '产品线'
-
-    toggle?.setAttribute('aria-expanded', String(open))
-    toggle?.querySelector('.sr-only')?.replaceChildren(`${open ? '收起' : '展开'} ${title}详情`)
-    if (detail) {
-      detail.toggleAttribute('inert', !open)
-      detail.setAttribute('aria-hidden', String(!open))
-    }
-  }
-
-  cards.forEach((card, i) => {
-    card.addEventListener('pointerenter', () => setActive(i + 1))
-    card.addEventListener('focusin', () => setActive(i + 1))
-
-    const toggle = $('.refract-card__toggle', card)
-    if (!toggle) return
-    toggle.addEventListener('click', () => {
-      setCardOpen(card, !card.classList.contains('is-open'))
-      measure()
-    })
-
-    $('.refract-card__contact', card)?.addEventListener('click', () => {
-      const message = $('#fMessage')
-      if (!message) return
-      const title = $('.refract-card__title', card)?.textContent.trim()
-      if (!title) return
-
-      const existing = message.value.trimEnd()
-      const prefix = `【${title}】`
-      message.value = existing ? `${existing}\n${prefix}` : prefix
-      message.dispatchEvent(new Event('input', { bubbles: true }))
-      scrollToTarget('#contact', { focusTarget: message })
-    })
-  })
-
-  // the spectrum is the navigation: clicking a beam enters that business line
-  function enter(i) {
-    const card = cards[i]
-    if (!card) return
-    cards.forEach((c, j) => setCardOpen(c, j === i))
-    measure()
-    scrollToTarget(card)
-    setActive(i + 1)
-  }
-
-  $$('.beam__hit', stage).forEach((hit) => {
-    const i = Number(hit.dataset.spectrum) - 1
-    hit.addEventListener('pointerenter', () => setActive(i + 1))
-    hit.addEventListener('click', () => enter(i))
-  })
-
-  // pointer deflection bends the light: the refraction angle follows the cursor
-  if (!reduceMotion) {
-    stage.addEventListener('pointermove', (e) => {
-      const r = stage.getBoundingClientRect()
-      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1
-      pointer.y = ((e.clientY - r.top) / r.height) * 2 - 1
-      stage.style.setProperty('--px', pointer.x.toFixed(3))
-      stage.style.setProperty('--py', pointer.y.toFixed(3))
-      paint(state.p)
-    })
-  }
-
-  stage.addEventListener('pointerleave', () => setActive(null))
-  stage.addEventListener('focusout', (e) => {
-    if (!stage.contains(e.relatedTarget)) setActive(null)
-  })
-
-  stage.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return
-    const open = $('.refract-card.is-open', stage)
-    if (!open) return
-    setCardOpen(open, false)
-    $('.refract-card__toggle', open)?.focus()
-  })
-
-  // cards change height when they expand — without this the beam lands short
-  if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(() => measure())
-    ro.observe(stage)
-    cards.forEach((card) => ro.observe(card))
-  }
-
-  if (document.fonts?.ready) document.fonts.ready.then(measure)
-
-  return { measure, paint, beams }
-}
-
-/* ─────────────────────────────  pointer glow  ───────────────────────────── */
-
-function initGlow() {
-  if (reduceMotion) return
-  $$('[data-glow]').forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      const rect = el.getBoundingClientRect()
-      el.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`)
-      el.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`)
-    })
-  })
-}
-
-/* ─────────────────────────────  magnetic buttons  ───────────────────────────── */
-
-function initMagnetic() {
-  if (reduceMotion || window.matchMedia('(hover: none)').matches) return
-  const strength = 7
-
-  $$('[data-magnetic]').forEach((el) => {
-    let raf = null
-    let target = { x: 0, y: 0 }
-    let current = { x: 0, y: 0 }
-
-    const loop = () => {
-      current.x += (target.x - current.x) * 0.16
-      current.y += (target.y - current.y) * 0.16
-      el.style.transform = `translate3d(${current.x.toFixed(2)}px, ${current.y.toFixed(2)}px, 0)`
-      if (Math.abs(target.x - current.x) > 0.1 || Math.abs(target.y - current.y) > 0.1) {
-        raf = requestAnimationFrame(loop)
-      } else {
-        raf = null
-      }
-    }
-
-    const kick = () => { if (!raf) raf = requestAnimationFrame(loop) }
-
-    el.addEventListener('pointermove', (e) => {
-      const rect = el.getBoundingClientRect()
-      target.x = ((e.clientX - rect.left) / rect.width - 0.5) * strength * 2
-      target.y = ((e.clientY - rect.top) / rect.height - 0.5) * strength * 2
-      kick()
-    })
-
-    el.addEventListener('pointerleave', () => {
-      target.x = 0
-      target.y = 0
-      kick()
-    })
-  })
-}
-
-/* ─────────────────────────────  nav  ───────────────────────────── */
-
-const navEl = $('#siteNav')
-const mobileMenu = $('#mobileMenu')
-const navToggle = $('#navToggle')
-
-function setMenuBackgroundInert(inert) {
-  const background = [$('#main'), $('.site-footer')]
-  background.forEach((el) => el?.toggleAttribute('inert', inert))
-}
-
-function openMenu() {
-  if (!mobileMenu || !navToggle || mobileMenu.classList.contains('is-open')) return
-  mobileMenu.classList.add('is-open')
-  mobileMenu.setAttribute('aria-hidden', 'false')
-  navToggle.setAttribute('aria-expanded', 'true')
-  navToggle.querySelector('.sr-only')?.replaceChildren('关闭菜单')
-  document.body.classList.add('is-locked')
-  setMenuBackgroundInert(true)
-  lenis.stop()
-  // visibility transitions from hidden, and focus() on a hidden link is a silent
-  // no-op. Wait for the style to actually flip instead of guessing a delay.
-  const firstLink = $('a[href]', mobileMenu)
-  let tries = 0
-  const focusWhenVisible = () => {
-    if (!firstLink || !mobileMenu.classList.contains('is-open')) return
-    if (getComputedStyle(firstLink).visibility === 'visible') {
-      firstLink.focus({ preventScroll: true })
-    } else if (++tries < 90) {
-      requestAnimationFrame(focusWhenVisible)
-    }
-  }
-  focusWhenVisible()
-}
-
-function closeMenu(forceFocus = false) {
-  if (!mobileMenu || !mobileMenu.classList.contains('is-open')) return
-  const restoreFocus = forceFocus || mobileMenu.contains(document.activeElement)
-  mobileMenu.classList.remove('is-open')
-  mobileMenu.setAttribute('aria-hidden', 'true')
-  navToggle?.setAttribute('aria-expanded', 'false')
-  navToggle?.querySelector('.sr-only')?.replaceChildren('打开菜单')
-  document.body.classList.remove('is-locked')
-  setMenuBackgroundInert(false)
-  lenis.start()
-  if (restoreFocus) navToggle?.focus({ preventScroll: true })
-}
-
-function initNav() {
-  // scrolled state + direction hide
-  let lastY = window.scrollY
-  lenis.on('scroll', ({ scroll, direction }) => {
-    if (!navEl) return
-    navEl.classList.toggle('is-scrolled', scroll > 24)
-    if (scroll > 320 && direction === 1) navEl.classList.add('is-hidden')
-    else if (direction === -1 || scroll < 320) navEl.classList.remove('is-hidden')
-    lastY = scroll
-
-    const bar = $('#scrollProgress')
-    if (bar) {
-      const limit = document.documentElement.scrollHeight - window.innerHeight
-      bar.style.transform = `scaleX(${limit > 0 ? Math.min(1, scroll / limit) : 0})`
-    }
-  })
-
-  // active section
-  const links = $$('.nav-link')
-  const sections = links
-    .map((link) => document.querySelector(link.getAttribute('href')))
-    .filter(Boolean)
-
-  if (sections.length) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return
-        links.forEach((link) => {
-          const active = link.getAttribute('href') === `#${entry.target.id}`
-          link.toggleAttribute('aria-current', active)
-          if (active) link.setAttribute('aria-current', 'true')
-        })
+      gsap.from(card, {
+        y: 44,
+        duration: 0.95,
+        ease: 'expo.out',
+        delay: i * 0.07,
+        scrollTrigger: { trigger: '#product', start: 'top 78%', once: true },
       })
-    }, { rootMargin: '-45% 0px -45% 0px' })
-    sections.forEach((s) => io.observe(s))
-  }
-
-  // mobile menu
-  navToggle?.addEventListener('click', () => {
-    if (mobileMenu?.classList.contains('is-open')) closeMenu()
-    else openMenu()
-  })
-
-  document.addEventListener('keydown', (e) => {
-    if (!mobileMenu?.classList.contains('is-open')) return
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      closeMenu(true)
-      return
-    }
-    if (e.key !== 'Tab') return
-
-    const focusable = [navToggle, ...$$('a[href]', mobileMenu)].filter(Boolean)
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-    const active = document.activeElement
-    if (!first || !last) return
-
-    if (!focusable.includes(active)) {
-      e.preventDefault()
-      const next = e.shiftKey ? last : first
-      next.focus()
-    } else if (e.shiftKey && active === first) {
-      e.preventDefault()
-      last.focus()
-    } else if (!e.shiftKey && active === last) {
-      e.preventDefault()
-      first.focus()
-    }
-  })
-
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 860) closeMenu()
-  })
-
-  $('#backTop')?.addEventListener('click', () => {
-    scrollToTarget($('#top') || document.body, { duration: 1.4 })
-  })
-}
-
-/* ─────────────────────────────  contact form  ───────────────────────────── */
-
-function initForm() {
-  const form = $('#contactForm')
-  if (!form) return
-
-  const success = $('#formSuccess')
-  const fields = {
-    fName: (v) => (v.trim().length >= 2 ? '' : '请填写你的称呼（至少 2 个字）'),
-    fEmail: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : '请输入有效的邮箱地址'),
-    fMessage: (v) => (v.trim().length >= 4 ? '' : '请简单描述你的场景或目标'),
-  }
-
-  function validateField(id) {
-    const input = document.getElementById(id)
-    if (!input) return true
-    const field = input.closest('.field')
-    const errorEl = field?.querySelector(`[data-error-for="${id}"]`)
-    const validator = fields[id]
-    if (!validator) return true
-    const message = validator(input.value)
-    if (field) field.classList.toggle('has-error', Boolean(message))
-    if (errorEl) errorEl.textContent = message
-    input.setAttribute('aria-invalid', message ? 'true' : 'false')
-    return !message
-  }
-
-  Object.keys(fields).forEach((id) => {
-    const input = document.getElementById(id)
-    if (!input) return
-    input.addEventListener('blur', () => validateField(id))
-    input.addEventListener('input', () => {
-      const field = input.closest('.field')
-      if (field?.classList.contains('has-error')) validateField(id)
     })
-  })
+  }
 
-  form.addEventListener('input', () => {
-    if (success) success.hidden = true
-  })
+  return () => {
+    world?.setTeardown(0)
+    world?.setBandDim(1)
+    if (track) gsap.set(track, { x: 0 })
+  }
+})
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault()
-    if (success) success.hidden = true
-    const ok = Object.keys(fields).map(validateField).every(Boolean)
-
-    if (!ok) {
-      const firstInvalid = form.querySelector('.has-error input, .has-error textarea')
-      firstInvalid?.focus()
-      toast('请检查标红的字段 · CHECK THE HIGHLIGHTED FIELDS')
-      return
-    }
-
-    const data = new FormData(form)
-    const name = String(data.get('name') || '').trim()
-    const company = String(data.get('company') || '').trim()
-    const email = String(data.get('email') || '').trim()
-    const message = String(data.get('message') || '').trim()
-
-    const subject = encodeURIComponent(`[NEON ZERO] ${company || name} 的合作咨询`)
-    const body = encodeURIComponent(
-      `姓名：${name}\n公司：${company || '—'}\n邮箱：${email}\n\n需求：\n${message}\n`
-    )
-
-    if (success) {
-      success.hidden = false
-      success.textContent = '演示表单校验通过；尚未配置正式联系地址，信息未发送。请勿在此填写敏感工程资料。'
-    }
-    toast('演示模式 · 信息未发送', 4200)
+/* 03 正文压过环体的时间段由上面的 applyBandDim 统一处理 */
+if (!POSE && $('#product')) {
+  ScrollTrigger.create({
+    trigger: '.product__body',
+    start: 'top 75%',
+    end: 'bottom top',
+    onUpdate: (self) => {
+      bodyOverBand = self.isActive
+      applyBandDim()
+    },
   })
 }
 
-/* ─────────────────────────────  boot  ───────────────────────────── */
+/* ─────────────── field cards glow ─────────────── */
 
-function boot() {
-  // the inline watchdog in index.html restores the no-js state if this never runs
-  document.documentElement.setAttribute('data-booted', '')
-
-  initNav()
-  initReveals()
-  initTitleReveals()
-  initGlyphs()
-  initRefraction()
-  initSpectrum()
-  initGlow()
-  initMagnetic()
-  initForm()
-
-  // Content-rich sections load their own controllers only when present.
-  // Both inject SVG artwork, which changes the spectrum track's scrollWidth —
-  // ScrollTrigger must re-measure after they land or pins fire at stale offsets.
-  const injections = []
-  if ($('[data-product-demo]')) {
-    injections.push(import('./product-demo.js').then((m) => m.initProductDemo()))
-  }
-  if ($('[data-spectrum-panel]')) {
-    injections.push(import('./spectrum-story.js').then((m) => m.initSpectrumStory()))
-  }
-  if (injections.length) {
-    Promise.all(injections).then(() => ScrollTrigger.refresh())
-  }
-
-  // atmosphere + scene narrative: decorative layers, independent of the 3D scene
-  import('./atmosphere.js').then((m) => m.initAtmosphere()).catch((err) => console.warn('[neon-zero] atmosphere init failed', err))
-  import('./scene-narrative.js').then((m) => m.initSceneNarrative()).catch((err) => console.warn('[neon-zero] scene narrative init failed', err))
-
-  // reveal nothing in the hero until the intro plays
-  $$('.hero [data-reveal]').forEach((el) => {
-    if (reduceMotion) el.classList.add('is-in')
+$$('[data-glow]').forEach((card) => {
+  card.addEventListener('pointermove', (e) => {
+    const r = card.getBoundingClientRect()
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`)
+    card.style.setProperty('--my', `${e.clientY - r.top}px`)
   })
+})
 
-  setLoaderProgress(0.12)
+/* ─────────────── contact form & real email lead capture ─────────────── */
 
-  // when a scene is expected, its onReady/onFail owns the loader instead
-  if (html.classList.contains('no-3d')) finishLoader()
+const form = $('#contactForm')
+const copyInquiryBtn = $('#copyInquiry')
+const success = $('#formSuccess')
 
-  // fonts + images can shift layout — re-measure once they land
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(() => ScrollTrigger.refresh())
-  }
-  window.addEventListener('load', () => ScrollTrigger.refresh())
+$$('[data-copy-email]').forEach((link) => {
+  link.addEventListener('click', () => {
+    const addr = link.dataset.copyEmail
+    if (addr && navigator.clipboard) {
+      navigator.clipboard.writeText(addr).catch(() => {})
+      toast(`已复制邮箱 ${addr}`)
+    }
+  })
+})
+
+function setError(id, msg) {
+  const field = $('#' + id)?.closest('.field')
+  const out = $(`[data-error-for="${id}"]`)
+  field?.classList.toggle('has-error', !!msg)
+  if (out) out.textContent = msg || ''
 }
 
-boot()
+function validateAndCollect() {
+  const name = $('#fName')?.value.trim() || ''
+  const company = $('#fCompany')?.value.trim() || ''
+  const email = $('#fEmail')?.value.trim() || ''
+  const msg = $('#fMessage')?.value.trim() || ''
+  let ok = true
+  setError('fName', name ? '' : (ok = false, '请填写称呼'))
+  setError('fEmail', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : (ok = false, '请填写有效邮箱'))
+  setError('fMessage', msg.length >= 4 ? '' : (ok = false, '请简述合作或建模需求（至少 4 个字）'))
+  if (!ok) return null
+  const summary = [
+    `【霓虹零界 NEON ZERO · ATOM8 CAD 合作咨询】`,
+    `姓名：${name}`,
+    company ? `公司/团队：${company}` : null,
+    `联系邮箱：${email}`,
+    `需求场景：${msg}`,
+  ].filter(Boolean).join('\n')
+  return { name, company, email, msg, summary }
+}
+
+copyInquiryBtn?.addEventListener('click', () => {
+  const data = validateAndCollect()
+  const copyText = data
+    ? `${data.summary}\n\n商务合作：junjunzima@126.com\n产品交流：alex.zou.h@foxmail.com`
+    : `商务合作：junjunzima@126.com\n产品交流：alex.zou.h@foxmail.com`
+  navigator.clipboard?.writeText(copyText).catch(() => {})
+  playConfirm()
+  toast(data ? '已复制需求摘要与团队联系邮箱' : '已复制团队联系邮箱')
+})
+
+form?.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const data = validateAndCollect()
+  if (!data) return
+  navigator.clipboard?.writeText(data.summary).catch(() => {})
+  if (success) success.hidden = false
+  playConfirm()
+  toast('已唤起邮件客户端，并已复制需求摘要至剪贴板')
+  const subject = encodeURIComponent(`ATOM8 CAD 合作咨询 — ${data.company || data.name}`)
+  const body = encodeURIComponent(data.summary)
+  window.location.href = `mailto:junjunzima@126.com?cc=alex.zou.h@foxmail.com&subject=${subject}&body=${body}`
+})
+form?.addEventListener('input', (e) => {
+  const id = e.target.id
+  if (id && e.target.closest('.field')?.classList.contains('has-error')) setError(id, '')
+})
+
+/* ─────────────── back to top ─────────────── */
+
+$('#backTop')?.addEventListener('click', () => lenis.scrollTo(0, { duration: 1.2, force: true }))
+
+/* ─────────────── housekeeping ─────────────── */
+
+window.addEventListener('load', () => ScrollTrigger.refresh())
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    world?.dispose()
+    lenis.destroy()
+    ScrollTrigger.getAll().forEach((t) => t.kill())
+  })
+}

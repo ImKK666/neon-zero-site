@@ -97,7 +97,6 @@ export function createPartGeometry(kind = 'flange', input = DEFAULT_PARAMETERS) 
 export function samplePartPoints(parts, count = 1200) {
   const result = new Float32Array(count * 3)
   const vertices = parts.map(({ geometry }) => geometry.getAttribute('position'))
-  if (!vertices.length) return result
   const total = vertices.reduce((sum, a) => sum + a.count, 0)
   for (let i = 0; i < count; i++) {
     let index = Math.floor(i * total / count)
